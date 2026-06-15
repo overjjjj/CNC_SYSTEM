@@ -1,0 +1,482 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1944</width>
+    <height>1080</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
+   <layout class="QVBoxLayout" name="verticalLayout_4" stretch="11,0,1">
+    <property name="spacing">
+     <number>2</number>
+    </property>
+    <property name="sizeConstraint">
+     <enum>QLayout::SetDefaultConstraint</enum>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="13,1">
+      <item>
+       <layout class="QVBoxLayout" name="verticalLayout_3" stretch="1,9">
+        <item>
+         <widget class="QWidget" name="widget_2" native="true">
+          <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="8,1,1">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QLabel" name="lab_Message">
+             <property name="maximumSize">
+              <size>
+               <width>1920</width>
+               <height>1080</height>
+              </size>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">background-color: rgb(124, 124, 124);
+color: rgb(170, 0, 0);</string>
+             </property>
+             <property name="text">
+              <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QWidget" name="widget_4" native="true">
+             <layout class="QVBoxLayout" name="verticalLayout_5" stretch="1,1">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="1">
+                <item>
+                 <widget class="QLabel" name="lab_ControllerName">
+                  <property name="frameShape">
+                   <enum>QFrame::NoFrame</enum>
+                  </property>
+                  <property name="frameShadow">
+                   <enum>QFrame::Plain</enum>
+                  </property>
+                  <property name="text">
+                   <string/>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+              <item>
+               <widget class="QPushButton" name="btn_ControllerLight">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
+            <layout class="QVBoxLayout" name="verticalLayout_2" stretch="1">
+             <property name="spacing">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_6" stretch="5,5">
+               <property name="spacing">
+                <number>0</number>
+               </property>
+               <item>
+                <widget class="QLabel" name="lab_Widght_Name_Now">
+                 <property name="styleSheet">
+                  <string notr="true">background-color: rgb(124, 124, 124);</string>
+                 </property>
+                 <property name="text">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="lab_Widght_Name_Second">
+                 <property name="styleSheet">
+                  <string notr="true">background-color: rgb(124, 124, 124);</string>
+                 </property>
+                 <property name="text">
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QStackedWidget" name="stackedWidget">
+          <property name="currentIndex">
+           <number>0</number>
+          </property>
+          <widget class="QWidget" name="page"/>
+          <widget class="QWidget" name="page_2"/>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <widget class="QWidget" name="widget_3" native="true">
+        <layout class="QVBoxLayout" name="verticalLayout">
+         <property name="spacing">
+          <number>0</number>
+         </property>
+         <property name="leftMargin">
+          <number>3</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>6</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Help_Form" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+             <horstretch>155</horstretch>
+             <verstretch>72</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Main_Form" native="true">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+             <horstretch>155</horstretch>
+             <verstretch>72</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Program_Form" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Offset_Form" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_System_Form" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Message_Form" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_Graphics_Form" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="ButtonCustomControl" name="wdgt_TBA" native="true">
+           <property name="minimumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>155</width>
+             <height>72</height>
+            </size>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QLabel" name="lab_PromptBox">
+      <property name="text">
+       <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;br/&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QWidget" name="widget" native="true">
+      <layout class="QGridLayout" name="gridLayout">
+       <item row="0" column="3">
+        <widget class="ButtonCustomControl" name="wdgt_Select_03" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="6">
+        <widget class="ButtonCustomControl" name="wdgt_Select_06" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="10">
+        <widget class="ButtonCustomControl" name="wdgt_Select_10" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="9">
+        <widget class="ButtonCustomControl" name="wdgt_Select_09" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="2">
+        <widget class="ButtonCustomControl" name="wdgt_Select_02" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="0">
+        <widget class="ButtonCustomControl" name="wdgt_Select_00" native="true"/>
+       </item>
+       <item row="0" column="11">
+        <widget class="ButtonCustomControl" name="wdgt_Select_11" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="7">
+        <widget class="ButtonCustomControl" name="wdgt_Select_07" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="ButtonCustomControl" name="wdgt_Select_01" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="5">
+        <widget class="ButtonCustomControl" name="wdgt_Select_05" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="4">
+        <widget class="ButtonCustomControl" name="wdgt_Select_04" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="8">
+        <widget class="ButtonCustomControl" name="wdgt_Select_08" native="true">
+         <property name="minimumSize">
+          <size>
+           <width>155</width>
+           <height>72</height>
+          </size>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ButtonCustomControl</class>
+   <extends>QWidget</extends>
+   <header>buttoncustomcontrol.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

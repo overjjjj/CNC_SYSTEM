@@ -1,0 +1,23 @@
+# Qt / qmake build output
+debug/
+release/
+Makefile
+Makefile.Debug
+Makefile.Release
+object_script.*
+ui_*.h
+moc_*.cpp
+moc_*.o
+qrc_*.cpp
+qrc_*.o
+*.o
+
+# Qt Creator local user files
+*.pro.user*
+.qmake.stash
+
+# Local temporary files
+*.tmp
+*.temp
+*.bak
+*~

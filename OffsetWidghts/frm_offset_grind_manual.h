@@ -1,0 +1,52 @@
+#ifndef FRM_OFFSET_GRIND_MANUAL_H
+#define FRM_OFFSET_GRIND_MANUAL_H
+
+#include <QWidget>
+#include <QTimer>
+#include <QDebug>
+#include <QSettings>
+#include <QPainter>
+#include <QPalette>
+#include <QFont>
+#include <QKeyEvent>
+#include "mainwindow.h"
+
+namespace Ui {
+class Frm_Offset_Grind_Manual;
+}
+
+class Frm_Offset_Grind_Manual : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit Frm_Offset_Grind_Manual(QWidget *parent = nullptr);
+    ~Frm_Offset_Grind_Manual();
+
+    QTimer* timer;
+    QSettings* m_sysParameter;   //系统配置文件
+    void SetPageBackground();  //设置页面背景
+    void AddControlList();    //添加控件列表
+
+    QList<QLabel*> lab_ManualGrindAndPolish; //手动修lab磨列表
+    QList<QLineEdit*> lineEdit_ManualGrindAndPolish; //手动修磨lineEdit列表
+
+    int m_nModelGrindAndPolish = -1; //修磨模式 默认 -1 自动 0 手动 1
+
+signals:
+    void SendData(QByteArray strSendData,QString strComWidght,int type = 0,int id = 0);
+    void SendPromptInfo(QString strInfo); //发送提示信息
+
+
+public slots:
+   void SelectButtonSlot(QString btnName);
+   void StateRefresh();
+   void TimeStart();
+   void TimeStop();
+
+
+private:
+    Ui::Frm_Offset_Grind_Manual *ui;
+};
+
+#endif // FRM_OFFSET_GRIND_MANUAL_H
