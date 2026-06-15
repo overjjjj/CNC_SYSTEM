@@ -1,5 +1,6 @@
 ﻿#include "frm_program.h"
 #include "ui_frm_program.h"
+#include "hmidesignstyle.h"
 
 Frm_Program::Frm_Program(QWidget *parent) :
     QWidget(parent),
@@ -193,30 +194,17 @@ void Frm_Program::FocusMoveToDesignateRow(int nRow)  // 焦点移动至首行
 
 void Frm_Program::SetPageBackground()  //设置页面背景
 {
-    //读取配置文件
-    m_sysParameter->beginGroup("system");
-    QString subPageGroundColor = m_sysParameter->value("subPageGroundColor").toString();
-    QString titleBarGroundColor = m_sysParameter->value("titleBarGroundColor").toString();
-    QString fontColor = m_sysParameter->value("fontColor").toString();
-    QString fontName = m_sysParameter->value("fontName").toString();
-    QString fontLargeColor = m_sysParameter->value("fontLargeColor").toString();
-    int fontMedium = m_sysParameter->value("fontMedium").toInt();
-    int fontLarge = m_sysParameter->value("fontLarge").toInt();
-    m_sysParameter->endGroup();
+    QString fontName = HmiDesignStyle::fontName(m_sysParameter);
+    int fontMedium = HmiDesignStyle::mediumFontSize(m_sysParameter);
+    QString subPageStyle = HmiDesignStyle::pageBackground();
+    QString titleBarStyle = HmiDesignStyle::titleBarStyle(fontName, fontMedium);
 
-    //设置背景
-    QString subPageStyle = QString("background-color: %1;").arg(subPageGroundColor);
-    QString titleBarStyle = QString("color: %1; font-family: %2; font-size: %3pt; background-color:%4;")\
-                                    .arg(fontColor).arg(fontName).arg(fontMedium).arg(titleBarGroundColor);
-    QString largeFontStyle = QString("color: %1; font-family: %2; font-size: %3pt;")\
-                                     .arg(fontLargeColor).arg(fontName).arg(fontLarge);
-    QString mediumFontStyle = QString("color: %1; font-family: %2; font-size: %3pt;")\
-                                      .arg(fontLargeColor).arg(fontName).arg(fontMedium);
-
-    ui->treeView->setStyleSheet(mediumFontStyle);
     this->setStyleSheet(subPageStyle);
     ui->lab_Load_Folder_Path->setStyleSheet(titleBarStyle);
     ui->lab_Current_Folder_Path->setStyleSheet(titleBarStyle);
+    ui->lab_Load_Folder_Path->setMinimumHeight(36);
+    ui->lab_Current_Folder_Path->setMinimumHeight(36);
+    HmiDesignStyle::applyDataView(ui->treeView, fontName, fontMedium);
 }
 
 void Frm_Program::keyPressEvent(QKeyEvent *event) //键盘按下事件

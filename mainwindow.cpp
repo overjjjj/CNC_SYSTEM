@@ -1,5 +1,6 @@
 ﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "hmidesignstyle.h"
 #include <QElapsedTimer>
 #include <QAbstractItemView>
 #include <QFrame>
@@ -1417,37 +1418,10 @@ void MainWindow::keyPressEvent(QKeyEvent *event) //键盘按下事件
 
 void MainWindow::ChangeRightButtonColor(int nButton)    // 右侧按钮变色
 {
-    m_sysParameter->beginGroup("system");
-    QString fontColor = m_sysParameter->value("fontColor").toString();
-    int fontMedium = m_sysParameter->value("fontMedium").toInt();
-    QString fontName = m_sysParameter->value("fontName").toString();
-    m_sysParameter->endGroup();
-    QString btnSelected = QString("ButtonCustomControl {"
-                                  "background-color: #67bdd6;"
-                                  "border: 1px solid #cfe9f1;"
-                                  "border-radius: 12px;"
-                                  "}"
-                                  "ButtonCustomControl QLabel {"
-                                  "background-color: transparent;"
-                                  "border: none;"
-                                  "color: %1;"
-                                  "font-family: %2;"
-                                  "font-size: %3pt;"
-                                  "}")
-            .arg(fontColor).arg(fontName).arg(fontMedium);
-    QString btnUnSelected = QString("ButtonCustomControl {"
-                                    "background-color: #3266d3;"
-                                    "border: 1px solid #729be1;"
-                                    "border-radius: 12px;"
-                                    "}"
-                                    "ButtonCustomControl QLabel {"
-                                    "background-color: transparent;"
-                                    "border: none;"
-                                    "color: %1;"
-                                    "font-family: %2;"
-                                    "font-size: %3pt;"
-                                    "}")
-            .arg(fontColor).arg(fontName).arg(fontMedium);
+    QString fontName = HmiDesignStyle::fontName(m_sysParameter);
+    int fontMedium = HmiDesignStyle::mediumFontSize(m_sysParameter);
+    QString btnSelected = HmiDesignStyle::navButtonStyle(fontName, fontMedium, true);
+    QString btnUnSelected = HmiDesignStyle::navButtonStyle(fontName, fontMedium, false);
     for(int i = 10; i < 17; i++)
     {
         if(i - 10 == nButton)
@@ -1562,143 +1536,17 @@ void MainWindow::AddControlList()
 
 void MainWindow::SetPageBackground()  //设置页面背景
 {
-    m_sysParameter->beginGroup("system");
-    QString fontColor = m_sysParameter->value("fontColor").toString();
-    int fontMedium = m_sysParameter->value("fontMedium").toInt();
-    QString fontName = m_sysParameter->value("fontName").toString();
-    m_sysParameter->endGroup();
+    QString fontName = HmiDesignStyle::fontName(m_sysParameter);
+    int fontMedium = HmiDesignStyle::mediumFontSize(m_sysParameter);
 
-    QString mainPageStyle = QString("background-color: #dbe7f3;");
-    QString msgBarStyle = QString("color: #4a6077;"
-                                  "font-family: %1;"
-                                  "font-size: %2pt;"
-                                  "font-weight: 500;"
-                                  "background-color: #f7fbff;"
-                                  "border: 1px solid #a7c5e4;"
-                                  "border-radius: 12px;"
-                                  "padding: 2px 14px;")
-            .arg(fontName).arg(fontMedium - 1);
-    QString infoTagStyle = QString("color: %1;"
-                                   "font-family: %2;"
-                                   "font-size: %3pt;"
-                                   "font-weight: 600;"
-                                   "background-color: #6e9fd3;"
-                                   "border: 1px solid #8fb5df;"
-                                   "border-radius: 10px;"
-                                   "padding: 2px 8px;")
-            .arg(fontColor).arg(fontName).arg(fontMedium);
-    QString pageTagStyle = QString("color: %1;"
-                                   "font-family: %2;"
-                                   "font-size: %3pt;"
-                                   "font-weight: 700;"
-                                   "background-color: #75a6da;"
-                                   "border: 1px solid #95bee5;"
-                                   "border-radius: 10px;"
-                                   "padding: 2px 8px;")
-            .arg(fontColor).arg(fontName).arg(fontMedium + 1);
-    QString subPageTagStyle = QString("color: %1;"
-                                      "font-family: %2;"
-                                      "font-size: %3pt;"
-                                      "font-weight: 700;"
-                                      "background-color: #6b97ca;"
-                                      "border: 1px solid #86add8;"
-                                      "border-radius: 10px;"
-                                      "padding: 2px 8px;")
-            .arg(fontColor).arg(fontName).arg(fontMedium + 1);
-    QString navBtnStyle = QString("ButtonCustomControl {"
-                                  "background-color: #3266d3;"
-                                  "border: 1px solid #729be1;"
-                                  "border-radius: 12px;"
-                                  "}"
-                                  "ButtonCustomControl QLabel {"
-                                  "background-color: transparent;"
-                                  "border: none;"
-                                  "color: %1;"
-                                  "font-family: %2;"
-                                  "font-size: %3pt;"
-                                  "}")
-            .arg(fontColor).arg(fontName).arg(fontMedium);
-    QString actionBtnStyle = QString("ButtonCustomControl {"
-                                     "background-color: #2f62cf;"
-                                     "border: 1px solid #7ea6ea;"
-                                     "border-radius: 12px;"
-                                     "}"
-                                     "ButtonCustomControl QLabel {"
-                                     "background-color: transparent;"
-                                     "border: none;"
-                                     "color: %1;"
-                                     "font-family: %2;"
-                                     "font-size: %3pt;"
-                                     "}")
-            .arg(fontColor).arg(fontName).arg(fontMedium - 1);
-    QString promptBoxStyle = QString("color: #ffe96b;"
-                                     "font-family: %1;"
-                                     "font-size: 14pt;"
-                                     "font-weight: 600;"
-                                     "background-color:#5f8fc0;"
-                                     "border: 1px solid #84afd4;"
-                                     "border-radius: 10px;"
-                                     "padding-left: 12px;")
-            .arg(fontName);
-    QString dataViewStyle = QString(
-                "QAbstractItemView {"
-                "background-color: #ffffff;"
-                "alternate-background-color: #f3f8fe;"
-                "color: #17324b;"
-                "border: 1px solid #9fbfe0;"
-                "border-radius: 6px;"
-                "gridline-color: #d4e2f0;"
-                "selection-background-color: #d5e8ff;"
-                "selection-color: #0f2740;"
-                "outline: 0;"
-                "padding: 2px;"
-                "}"
-                "QAbstractItemView::item {"
-                "padding: 4px 6px;"
-                "border: none;"
-                "}"
-                "QAbstractItemView::item:selected {"
-                "background-color: #d5e8ff;"
-                "color: #0f2740;"
-                "}"
-                "QScrollBar:vertical {"
-                "background: #edf4fb;"
-                "width: 14px;"
-                "margin: 2px;"
-                "border-radius: 7px;"
-                "}"
-                "QScrollBar::handle:vertical {"
-                "background: #aac5e2;"
-                "min-height: 32px;"
-                "border-radius: 6px;"
-                "}"
-                "QScrollBar:horizontal {"
-                "background: #edf4fb;"
-                "height: 14px;"
-                "margin: 2px;"
-                "border-radius: 7px;"
-                "}"
-                "QScrollBar::handle:horizontal {"
-                "background: #aac5e2;"
-                "min-width: 32px;"
-                "border-radius: 6px;"
-                "}"
-                "QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {"
-                "background: transparent;"
-                "border: none;"
-                "}");
-    QString dataHeaderStyle = QString(
-                "QHeaderView::section {"
-                "background-color: #74a5d9;"
-                "color: #ffffff;"
-                "font-family: %1;"
-                "font-size: %2pt;"
-                "font-weight: 600;"
-                "border: 1px solid #8fb5df;"
-                "padding: 6px 8px;"
-                "}")
-            .arg(fontName).arg(fontMedium);
-
+    QString mainPageStyle = HmiDesignStyle::appBackground();
+    QString msgBarStyle = HmiDesignStyle::messageBarStyle(fontName, fontMedium - 1);
+    QString infoTagStyle = HmiDesignStyle::infoTagStyle(fontName, fontMedium);
+    QString pageTagStyle = HmiDesignStyle::pageTagStyle(fontName, fontMedium + 1);
+    QString subPageTagStyle = HmiDesignStyle::subPageTagStyle(fontName, fontMedium + 1);
+    QString navBtnStyle = HmiDesignStyle::navButtonStyle(fontName, fontMedium);
+    QString actionBtnStyle = HmiDesignStyle::actionButtonStyle(fontName, fontMedium - 1);
+    QString promptBoxStyle = HmiDesignStyle::promptBoxStyle(fontName);
     ui->verticalLayout_4->setSpacing(6);
     ui->horizontalLayout_4->setSpacing(6);
     ui->horizontalLayout_4->setStretch(0, 15);
@@ -1826,41 +1674,7 @@ void MainWindow::SetPageBackground()  //设置页面背景
     QList<QAbstractItemView*> itemViews = ui->stackedWidget->findChildren<QAbstractItemView*>();
     for (int i = 0; i < itemViews.size(); ++i)
     {
-        QAbstractItemView *view = itemViews[i];
-        view->setFrameShape(QFrame::NoFrame);
-        view->setAlternatingRowColors(true);
-        view->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-        view->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-        view->setStyleSheet(dataViewStyle);
-
-        if (QTreeView *treeView = qobject_cast<QTreeView*>(view))
-        {
-            treeView->setIndentation(18);
-            if (treeView->header())
-            {
-                treeView->header()->setMinimumHeight(40);
-                treeView->header()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-                treeView->header()->setStyleSheet(dataHeaderStyle);
-            }
-        }
-
-        if (QTableView *tableView = qobject_cast<QTableView*>(view))
-        {
-            tableView->setShowGrid(true);
-            if (tableView->horizontalHeader())
-            {
-                tableView->horizontalHeader()->setMinimumHeight(40);
-                tableView->horizontalHeader()->setDefaultAlignment(Qt::AlignCenter);
-                tableView->horizontalHeader()->setHighlightSections(false);
-                tableView->horizontalHeader()->setStyleSheet(dataHeaderStyle);
-            }
-            if (tableView->verticalHeader())
-            {
-                tableView->verticalHeader()->setDefaultSectionSize(qMax(tableView->verticalHeader()->defaultSectionSize(), 42));
-                tableView->verticalHeader()->setHighlightSections(false);
-                tableView->verticalHeader()->setStyleSheet(dataHeaderStyle);
-            }
-        }
+        HmiDesignStyle::applyDataView(itemViews[i], fontName, fontMedium);
     }
 }
 void MainWindow::SetConnectionState(bool bConnect)     //设置连接状态   true 已连接 false 未连接
@@ -1894,22 +1708,19 @@ void MainWindow::SetConnectionState(bool bConnect)     //设置连接状态   tr
     if(bConnect)
     {
 
-        QString style = QString("background-color: #23a55a; border: 1px solid #66cb8a; border-radius: 8px; color: white; font-weight: 600; font-size: 10pt; padding: 0 6px;");
-        ui->btn_ControllerLight->setStyleSheet(style);
+        ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("connected"));
         ui->btn_ControllerLight->setText("控制器已连接");
     }
     else
     {
         if(PMAC_IsConnect && !m_bControllerOnline)
         {
-            QString style = QString("background-color: #e59f22; border: 1px solid #f0c36d; border-radius: 8px; color: white; font-weight: 600; font-size: 10pt; padding: 0 6px;");
-            ui->btn_ControllerLight->setStyleSheet(style);
+            ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("connecting"));
             ui->btn_ControllerLight->setText("控制器连接中");
         }
         else
         {
-            QString style = QString("background-color: #d62828; border: 1px solid #f08b8b; border-radius: 8px; color: white; font-weight: 600; font-size: 10pt; padding: 0 6px;");
-            ui->btn_ControllerLight->setStyleSheet(style);
+            ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("disconnected"));
             ui->btn_ControllerLight->setText("控制器未连接");
         }
     }

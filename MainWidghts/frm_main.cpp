@@ -1,5 +1,6 @@
 ﻿#include "frm_main.h"
 #include "ui_frm_main.h"
+#include "hmidesignstyle.h"
 #include <QTextDocument>
 
 
@@ -797,20 +798,16 @@ void Frm_Main::SaveConfigMachine()
 
 void Frm_Main::SetPageBackground()  //设置页面背景
 {
-    m_sysParameter->beginGroup("system");
-
-    QString fontName = m_sysParameter->value("fontName").toString();
-    m_sysParameter->endGroup();
+    QString fontName = HmiDesignStyle::fontName(m_sysParameter);
 
     m_sysParameter->beginGroup("frm_main");
     MainWindow::m_strLoadFileName = m_sysParameter->value("loadFileName").toString();
     MainWindow::m_strMDI_FileName = m_sysParameter->value("MDIFileName").toString();
     m_sysParameter->endGroup();
 
-    QString panelStyleTemplate = QString("QWidget#%1 { background-color: #f8fbff; border: 1px solid #84afd4; border-radius: 6px; }");
+    QString panelStyleTemplate = QString("%1");
     QString spliteStyle = QString("background-color: #c6d9ec;");
-    QString titleBarStyle = QString("color: #ffffff; font-family: %1; font-size: 13pt; font-weight: 600; background-color:#6fa1d6; padding: 3px 8px;")
-                                    .arg(fontName);
+    QString titleBarStyle = HmiDesignStyle::titleBarStyle(fontName);
 
     QString largeFontStyle = QString("color: #17283b; font-family: %1; font-size: 22pt; font-weight: 600;")
                                     .arg(fontName);
@@ -832,16 +829,11 @@ void Frm_Main::SetPageBackground()  //设置页面背景
 
     MinorFontStyle_gray = QString("color: #7f90a1; font-family: %1; font-size: 13pt;")
                                     .arg(fontName);
-    QString infoNameStyle = QString("color: #5a6f84; font-family: %1; font-size: 12pt; font-weight: 500;")
-                                    .arg(fontName);
-    QString valueBoxStyle = QString("background-color: #ffffff; border: 1px solid #9fbfe0; border-radius: 6px; color: #17324b; font-family: %1; font-size: 14pt; font-weight: 600; padding: 1px 8px;")
-                                    .arg(fontName);
-    QString valueBoxLargeStyle = QString("background-color: #ffffff; border: 1px solid #9fbfe0; border-radius: 6px; color: #17324b; font-family: %1; font-size: 18pt; font-weight: 700; padding: 2px 10px;")
-                                    .arg(fontName);
-    QString valueBoxSmallStyle = QString("background-color: #ffffff; border: 1px solid #9fbfe0; border-radius: 6px; color: #17324b; font-family: %1; font-size: 13pt; font-weight: 600; padding: 1px 8px;")
-                                    .arg(fontName);
-    QString tagBoxStyle = QString("background-color: #ffffff; border: 1px solid #9fbfe0; border-radius: 6px; color: #244966; font-family: %1; font-size: 13pt; font-weight: 600; padding: 1px 6px;")
-                                    .arg(fontName);
+    QString infoNameStyle = HmiDesignStyle::mutedTextStyle(fontName, 12);
+    QString valueBoxStyle = HmiDesignStyle::valueBoxStyle(fontName, 14);
+    QString valueBoxLargeStyle = HmiDesignStyle::valueBoxStyle(fontName, 18, true);
+    QString valueBoxSmallStyle = HmiDesignStyle::valueBoxStyle(fontName, 13);
+    QString tagBoxStyle = HmiDesignStyle::valueBoxStyle(fontName, 13);
 
     ui->gridLayout_4->setSpacing(8);
     ui->gridLayout_4->setColumnStretch(0, 5);
@@ -890,7 +882,7 @@ void Frm_Main::SetPageBackground()  //设置页面背景
     ui->gridLayout_7->setVerticalSpacing(8);
 
     for (int i = 0; i < widget_SubPageList.size(); i ++)
-        widget_SubPageList.at(i)->setStyleSheet(panelStyleTemplate.arg(widget_SubPageList.at(i)->objectName()));
+        widget_SubPageList.at(i)->setStyleSheet(panelStyleTemplate.arg(HmiDesignStyle::panelStyle(widget_SubPageList.at(i)->objectName())));
 
     for (int i = 0; i < lab_TitleList.size(); i ++)
         lab_TitleList.at(i)->setStyleSheet(titleBarStyle);
