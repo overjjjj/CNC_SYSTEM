@@ -436,7 +436,7 @@ public:
 #if 0
     TcpThread* myTcpThread;                // TCP
 #else
-    TcpController *myTcpThread;
+    TcpController *myTcpThread = nullptr;
 #endif
 
     MyNCJudgeThread* myNCJudgeThread;       // G代码语法检测线程
@@ -458,6 +458,7 @@ public:
     int m_nLastWidghts = -1;               // 上一界面序号
     int m_nChooseBtnStart = 0;             // 初始按钮序号
     int m_nConnectFailed = 0;              // 连接失败计数
+    bool m_bAutoConnectStopped = false;    // 自动连接失败过多后停止自动重连
     int m_nControllerPendingTick = 0;      // 控制器在线确认等待计数
     int m_nAlarmStartCount = 0;            // 报警开始计数
     int m_nPageFlushCount = 0;             // 页面刷新计数，达到次数才刷新界面，获取PMAC心跳数据
@@ -608,6 +609,8 @@ public:
     void CycleAlarmChecking();                                    // 循环报警检查
     void CycleShowMessage();                                      // 循环显示报警
     void SetConnectionState(bool bConnect);                       // 设置连接状态   true 已连接 false 未连接
+    void SetControllerDisconnected(bool stopAutoConnect);          // 设置控制器离线状态
+    void UpdateHeaderTitleStyle();                                 // 根据标题长度调整顶部标题显示
     void ParameterInitialization();                               // 参数初始化
     void CheckMotorStatus(int nMotorType, int nMotorNumber);      // 检测电机状态  nMotorType 电机类型  nMotorNumber 电机编号 每种电机状态两个编号
     void SerialPartInit();                                        // 串口初始化
@@ -813,6 +816,7 @@ private slots:
     void ReceiveRightArrowl();    //接收右箭头信号
 
     void ParseTcpRecvData(QString strRecv);                       // 解析Tcp返回数据
+    void ManualConnectController();                                // 手动连接控制器
 
     void GCodePreproces();   //准备下载G代码
 

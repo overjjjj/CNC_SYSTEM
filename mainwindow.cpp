@@ -5,6 +5,7 @@
 #include <QAbstractItemView>
 #include <QFrame>
 #include <QHeaderView>
+#include <QLabel>
 #include <QTableView>
 #include <QTableWidget>
 #include <QTreeView>
@@ -263,6 +264,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     SetPageBackground();   //设置页面背景
     ChangeRightButtonColor(1);
+    connect(ui->btn_ControllerLight, &QPushButton::clicked, this, &MainWindow::ManualConnectController);
 //    setWindowTitle("AL");
     setWindowFlags(Qt::FramelessWindowHint);
     setAppSize(0);
@@ -362,14 +364,17 @@ void MainWindow::WriteNumber()
         m_nControllerPendingTick++;
         if(m_nControllerPendingTick >= 1000)
         {
-            PMAC_IsConnect = false;
-            m_bControllerOnline = false;
-            m_nControllerPendingTick = 0;
-            if(myTcpThread != nullptr)
+            m_nConnectFailed++;
+            if(m_nConnectFailed >= 10)
             {
-                myTcpThread->disconnectServer();
+                SetControllerDisconnected(true);
+                RecvPromptInfo("控制器连接失败，请检查网络后手动连接");
             }
-            SetConnectionState(false);
+            else
+            {
+                SetControllerDisconnected(false);
+                TCP_IP_Connection();
+            }
             return;
         }
     }
@@ -1584,6 +1589,7 @@ void MainWindow::SetPageBackground()  //设置页面背景
     ui->lab_Widght_Name_Second->setStyleSheet(subPageTagStyle);
     ui->lab_Widght_Name_Now->setText("位置");
     ui->lab_Widght_Name_Second->setText("绝对");
+    UpdateHeaderTitleStyle();
     ui->lab_PromptBox->setStyleSheet(promptBoxStyle);
     ui->lab_PromptBox->setText("");
     ui->stackedWidget->setContentsMargins(0, 0, 0, 0);
@@ -1593,6 +1599,8 @@ void MainWindow::SetPageBackground()  //设置页面背景
     ui->lab_ControllerName->setAlignment(Qt::AlignCenter);
     ui->lab_Widght_Name_Now->setAlignment(Qt::AlignCenter);
     ui->lab_Widght_Name_Second->setAlignment(Qt::AlignCenter);
+    ui->lab_Widght_Name_Now->setWordWrap(false);
+    ui->lab_Widght_Name_Second->setWordWrap(false);
     ui->lab_Widght_Name_Now->setMinimumWidth(96);
     ui->lab_Widght_Name_Now->setMaximumWidth(96);
     ui->lab_Widght_Name_Second->setMinimumWidth(96);
@@ -1710,6 +1718,8 @@ void MainWindow::SetConnectionState(bool bConnect)     //设置连接状态   tr
 
         ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("connected"));
         ui->btn_ControllerLight->setText("控制器已连接");
+        ui->btn_ControllerLight->setCursor(Qt::PointingHandCursor);
+        ui->btn_ControllerLight->setToolTip("控制器已连接");
     }
     else
     {
@@ -1717,13 +1727,58 @@ void MainWindow::SetConnectionState(bool bConnect)     //设置连接状态   tr
         {
             ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("connecting"));
             ui->btn_ControllerLight->setText("控制器连接中");
+            ui->btn_ControllerLight->setCursor(Qt::PointingHandCursor);
+            ui->btn_ControllerLight->setToolTip("点击重新连接控制器");
         }
         else
         {
             ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("disconnected"));
             ui->btn_ControllerLight->setText("控制器未连接");
+            ui->btn_ControllerLight->setCursor(Qt::PointingHandCursor);
+            ui->btn_ControllerLight->setToolTip("点击手动连接控制器");
         }
     }
+}
+
+void MainWindow::SetControllerDisconnected(bool stopAutoConnect)
+{
+    PMAC_IsConnect = false;
+    m_bControllerOnline = false;
+    m_nControllerPendingTick = 0;
+    m_bAutoConnectStopped = stopAutoConnect;
+
+    if(myTcpThread != nullptr)
+    {
+        myTcpThread->disconnectServer();
+    }
+
+    SetConnectionState(false);
+}
+
+void MainWindow::UpdateHeaderTitleStyle()
+{
+    QString fontName = HmiDesignStyle::fontName(m_sysParameter);
+    int fontMedium = HmiDesignStyle::mediumFontSize(m_sysParameter);
+
+    auto applyTitle = [&](QLabel *label, bool primary) {
+        QString text = label->text().trimmed();
+        int size = fontMedium + 1;
+        if(text.length() >= 5)
+            size = fontMedium - 4;
+        else if(text.length() >= 4)
+            size = fontMedium - 3;
+        else if(text.length() >= 3)
+            size = fontMedium - 2;
+
+        label->setWordWrap(false);
+        label->setAlignment(Qt::AlignCenter);
+        label->setStyleSheet(primary
+                             ? HmiDesignStyle::pageTagStyle(fontName, size)
+                             : HmiDesignStyle::subPageTagStyle(fontName, size));
+    };
+
+    applyTitle(ui->lab_Widght_Name_Now, true);
+    applyTitle(ui->lab_Widght_Name_Second, false);
 }
 
 void MainWindow::ParameterInitialization()  //参数初始化
@@ -1895,6 +1950,7 @@ void MainWindow::SelectBtnSignal(int nWidghtIndexNow, QString btnName)
             ui->lab_Widght_Name_Second->setText("报警帮助");    //! 设置二级界面名称
         }
     }
+    UpdateHeaderTitleStyle();
 }
 
 void MainWindow::PageFlush()
@@ -1972,6 +2028,7 @@ void MainWindow::PageFlush()
                 ui->stackedWidget->setCurrentWidget(HelpWidght[m_nWidghtIndexNow]);
             }
             ChangeChooseBtnName(m_nWidghtIndexNow);
+            UpdateHeaderTitleStyle();
         }
         ConnectAndQueryToPMAC();
         CycleAlarmChecking();
@@ -3570,6 +3627,12 @@ void MainWindow::ConnectAndQueryToPMAC()  // 轮询PMAC参数
 
 void MainWindow::TCP_IP_Connection()
 {
+    if(m_bAutoConnectStopped)
+    {
+        SetConnectionState(false);
+        return;
+    }
+
     m_sysParameter->beginGroup("system");
     QString TCP_IP = m_sysParameter->value("TCP_IP").toString();
     int TCP_Port = m_sysParameter->value("TCP_Port").toInt();
@@ -3583,16 +3646,21 @@ void MainWindow::TCP_IP_Connection()
     int serverport = TCP_Port;
     
 #if 1
-    myTcpThread = new TcpController;
-    connect(myTcpThread, SIGNAL(recvDataSignal(QString)),this,SLOT(ParseTcpRecvData(QString)));
+    if(myTcpThread == nullptr)
+    {
+        myTcpThread = new TcpController;
+        connect(myTcpThread, SIGNAL(recvDataSignal(QString)),this,SLOT(ParseTcpRecvData(QString)));
+    }
 
-    while(m_nConnectFailed < 4)
+    while(m_nConnectFailed < 10)
     {
         if(myTcpThread->connectServer(serverip,serverport))
         {
             PMAC_IsConnect = true;
             m_bControllerOnline = false;
             m_nControllerPendingTick = 0;
+            m_nConnectFailed = 0;
+            m_bAutoConnectStopped = false;
             SetConnectionState(false);
             break;
         }
@@ -3601,12 +3669,9 @@ void MainWindow::TCP_IP_Connection()
             m_nConnectFailed++;
         }
     }
-    if(m_nConnectFailed == 4)
+    if(m_nConnectFailed >= 10)
     {
-        PMAC_IsConnect = false;
-        m_bControllerOnline = false;
-        m_nControllerPendingTick = 0;
-        SetConnectionState(false);
+        SetControllerDisconnected(true);
     }
 #else
     myTcpThread = new TcpThread(TCP_IP, TCP_Port);
@@ -3621,7 +3686,6 @@ void MainWindow::TCP_IP_Connection()
 #endif
     
 //    PreparationDownloadingG_code();
-    m_nConnectFailed = 0;
     return ;
 }
 void MainWindow::TCP_IP_DisConnection()
@@ -3633,6 +3697,34 @@ void MainWindow::TCP_IP_DisConnection()
     m_nControllerPendingTick = 0;
     SetConnectionState(false);
     return ;
+}
+
+void MainWindow::ManualConnectController()
+{
+    if(PMAC_IsConnect && m_bControllerOnline)
+    {
+        RecvPromptInfo("控制器已连接");
+        return;
+    }
+
+    m_nConnectFailed = 0;
+    m_bAutoConnectStopped = false;
+    m_bPMAC_Reconnect = false;
+    RecvPromptInfo("正在手动连接控制器");
+
+    TCP_IP_Connection();
+    if(PMAC_IsConnect)
+    {
+        m_bParameterInit = true;
+        ParameterInitialization();
+        GCodePreproces();
+    }
+    else
+    {
+        m_bParameterInit = false;
+        m_bGCodePreprocesFinish = true;
+        RecvPromptInfo("控制器未连接");
+    }
 }
 
 bool MainWindow::TCP_Send_CMD_Online(QByteArray strSendData,QString strComWidght,int type,int id)
@@ -3672,44 +3764,20 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
 //    qDebug()<<"jin  222";
     if(recvData[0] != "0")
     {
-        PMAC_IsConnect = false;
-        m_bControllerOnline = false;
-        m_nControllerPendingTick = 0;
-        SetConnectionState(false);
+        m_nConnectFailed++;
         qDebug() << "this is recvData[0] no Zero";
         qDebug()<<" PMAC 返回   " << recvData[0].toInt();
         qDebug()<<" ID 返回   " << recvData[3];
 
-        if (!m_bPMAC_Reconnect) {
+        if(m_nConnectFailed >= 10)
+        {
+            SetControllerDisconnected(true);
+            RecvPromptInfo("控制器连接失败，请检查网络后手动连接");
+        }
+        else if (!m_bPMAC_Reconnect && !m_bAutoConnectStopped) {
             m_bPMAC_Reconnect = true;
-            m_sysParameter->beginGroup("system");
-            QString tcpIp = m_sysParameter->value("TCP_IP").toString();
-            int tcpPort = m_sysParameter->value("TCP_Port").toInt();
-            m_sysParameter->endGroup();
-
-            myTcpThread->disconnectServer();
-            sleep(1);
-            bool reconnectOk = false;
-            for(int i = 0; i < 10; ++i)
-            {
-                if (myTcpThread->connectServer(tcpIp, tcpPort)) {
-                    reconnectOk = true;
-                    break;
-                }
-                sleep(1);
-            }
-            if (reconnectOk) {
-                PMAC_IsConnect = true;
-                m_bControllerOnline = false;
-                m_nControllerPendingTick = 0;
-                SetConnectionState(false);
-            } else {
-                PMAC_IsConnect = false;
-                m_bControllerOnline = false;
-                m_nControllerPendingTick = 0;
-                SetConnectionState(false);
-            }
-
+            SetControllerDisconnected(false);
+            TCP_IP_Connection();
             m_bPMAC_Reconnect = false;
         }
 
