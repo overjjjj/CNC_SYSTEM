@@ -33,6 +33,7 @@ signals:
 private:
     Ui::ButtonCustomControl *ui;
     QString m_labPicture;
+    QString m_labName;
     void mousePressEvent(QMouseEvent *event);//鼠标按下事件
     void resizeEvent(QResizeEvent *event);
     void UpdatePicture();

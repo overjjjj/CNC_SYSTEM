@@ -33,7 +33,7 @@ void ButtonCustomControl::mousePressEvent(QMouseEvent *event)//鼠标按下事�
 {
     if(event->button() == Qt::LeftButton)
     {
-        QString lab_name = ui->lab_Name->text();
+        QString lab_name = m_labName;
         if(lab_name == "00-left-arrow" )
         {
             emit LeftArrowSignal();
@@ -63,6 +63,7 @@ void ButtonCustomControl::mousePressEvent(QMouseEvent *event)//鼠标按下事�
 void ButtonCustomControl::SetCustomControl(QString labPicture, QString labName)
 {
    m_labPicture = labPicture;
+   m_labName = labPicture == "00-left-arrow" || labPicture == "00-right-arrow" ? labPicture : labName;
    ui->lab_Picture->setStyleSheet("background-color: transparent; border: none;");
 
    if(labPicture == "00-left-arrow" || labPicture == "00-right-arrow")
@@ -74,25 +75,18 @@ void ButtonCustomControl::SetCustomControl(QString labPicture, QString labName)
    }
    else
    {
+       QString displayName = labName;
+       displayName.remove(' ');
        ui->lab_Name->setMinimumSize(0, 0);
        ui->lab_Name->setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
        ui->lab_Name->setAlignment(Qt::AlignCenter);
-       QString style;
-       if(labName.length() >= 5)
-       {
-           style = QString("background-color: transparent; border: none; font-size: 9pt; font-weight: 600;");
-       }
-       else if(labName.length() >= 3)
-       {
-           style = QString("background-color: transparent; border: none; font-size: 10pt; font-weight: 600;");
-       }
-       else
-       {
-           style = QString("background-color: transparent; border: none; font-size: 11pt; font-weight: 600;");
-       }
+       bool compactText = property("compactText").toBool();
+       QString style = compactText
+               ? QString("background-color: transparent; border: none; color: #ffffff; font-size: 10pt; font-weight: 600;")
+               : QString("background-color: transparent; border: none; color: #ffffff;");
        ui->lab_Name->setStyleSheet(style);
-       ui->lab_Name->setWordWrap(true);
-       ui->lab_Name->setText(labName);
+       ui->lab_Name->setWordWrap(!compactText);
+       ui->lab_Name->setText(displayName);
        if(height() >= 72)
        {
            ui->lab_Picture->setMinimumHeight(30);
@@ -113,7 +107,7 @@ void ButtonCustomControl::SetCustomControl(QString labPicture, QString labName)
 **********************/
 void ButtonCustomControl::SetEmitEven()
 {
-    QString lab_name = ui->lab_Name->text();
+    QString lab_name = m_labName;
     if(lab_name == "00-left-arrow" )
     {
         emit LeftArrowSignal();

@@ -1548,9 +1548,10 @@ void MainWindow::SetPageBackground()  //设置页面背景
 
     QString mainPageStyle = HmiDesignStyle::appBackground();
     QString msgBarStyle = HmiDesignStyle::messageBarStyle(fontName, fontMedium - 1);
-    QString infoTagStyle = HmiDesignStyle::infoTagStyle(fontName, fontMedium);
-    QString pageTagStyle = HmiDesignStyle::pageTagStyle(fontName, fontMedium + 1);
-    QString subPageTagStyle = HmiDesignStyle::subPageTagStyle(fontName, fontMedium + 1);
+    int headerFontSize = qMin(qMax(fontMedium - 2, 10), 16);
+    QString infoTagStyle = HmiDesignStyle::infoTagStyle(fontName, headerFontSize);
+    QString pageTagStyle = HmiDesignStyle::pageTagStyle(fontName, headerFontSize);
+    QString subPageTagStyle = HmiDesignStyle::subPageTagStyle(fontName, headerFontSize);
     QString navBtnStyle = HmiDesignStyle::navButtonStyle(fontName, fontMedium);
     QString actionBtnStyle = HmiDesignStyle::actionButtonStyle(fontName, fontMedium - 1);
     QString promptBoxStyle = HmiDesignStyle::promptBoxStyle(fontName);
@@ -1659,6 +1660,7 @@ void MainWindow::SetPageBackground()  //设置页面背景
         connect(wdgt_SelectList[i],SIGNAL(CustomControlSignal(QString)),this,SLOT(ReceiveCustomControl(QString)));
         wdgt_SelectList[i]->setMinimumSize(90, 56);
         wdgt_SelectList[i]->setMaximumHeight(60);
+        wdgt_SelectList[i]->setProperty("compactText", true);
         wdgt_SelectList[i]->setStyleSheet(actionBtnStyle);
     }
 
@@ -1764,10 +1766,10 @@ void MainWindow::UpdateHeaderTitleStyle()
 
     auto applyTitle = [&](QLabel *label, bool primary) {
         QString text = label->text().trimmed();
-        int size = fontMedium + 1;
+        int size = qMin(qMax(fontMedium - 2, 10), 16);
         int labelWidth = label->maximumWidth() > 0 ? label->maximumWidth() : label->width();
         int textWidth = labelWidth > 0 ? labelWidth - 12 : 96;
-        for(; size >= 10; --size)
+        for(; size >= 9; --size)
         {
             QFont font(fontName, size);
             font.setBold(true);
