@@ -65,13 +65,13 @@ QString HmiDesignStyle::infoTagStyle(const QString &fontName, int pointSize)
 
 QString HmiDesignStyle::pageTagStyle(const QString &fontName, int pointSize)
 {
-    return QString("color: #ffffff; font-family: %1; font-size: %2pt; font-weight: 700; background-color: #6c9dd0; border: 1px solid #95bee5; border-radius: 10px; padding: 2px 8px;")
+    return QString("color: #ffffff; font-family: %1; font-size: %2pt; font-weight: 700; background-color: #6c9dd0; border: 1px solid #95bee5; border-radius: 10px; padding: 2px 4px;")
             .arg(fontName).arg(pointSize);
 }
 
 QString HmiDesignStyle::subPageTagStyle(const QString &fontName, int pointSize)
 {
-    return QString("color: #ffffff; font-family: %1; font-size: %2pt; font-weight: 700; background-color: #5a87bd; border: 1px solid #86add8; border-radius: 10px; padding: 2px 8px;")
+    return QString("color: #ffffff; font-family: %1; font-size: %2pt; font-weight: 700; background-color: #5a87bd; border: 1px solid #86add8; border-radius: 10px; padding: 2px 4px;")
             .arg(fontName).arg(pointSize);
 }
 

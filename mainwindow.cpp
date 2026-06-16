@@ -4,6 +4,7 @@
 #include <QElapsedTimer>
 #include <QAbstractItemView>
 #include <QFrame>
+#include <QFontMetrics>
 #include <QHeaderView>
 #include <QLabel>
 #include <QTableView>
@@ -337,6 +338,7 @@ void MainWindow::setAppSize(int remainH)
     ui->lab_Widght_Name_Second->setAlignment(Qt::AlignCenter);
     ui->verticalLayout_3->addWidget(ui->lab_PromptBox);
     this->setFixedSize(1024, 768);
+    UpdateHeaderTitleStyle();
 
 //    //首先获取屏幕尺寸信息
 //    QDesktopWidget *deskTopWidget = QApplication::desktop();
@@ -1594,17 +1596,17 @@ void MainWindow::SetPageBackground()  //设置页面背景
     ui->lab_PromptBox->setText("");
     ui->stackedWidget->setContentsMargins(0, 0, 0, 0);
     ui->widget_3->setStyleSheet("QWidget#widget_3 { background-color: #edf4fb; border: 1px solid #a8c6e6; border-radius: 14px; }");
-    ui->widget_4->setMinimumWidth(168);
-    ui->widget_4->setMaximumWidth(168);
+    ui->widget_4->setMinimumWidth(182);
+    ui->widget_4->setMaximumWidth(182);
     ui->lab_ControllerName->setAlignment(Qt::AlignCenter);
     ui->lab_Widght_Name_Now->setAlignment(Qt::AlignCenter);
     ui->lab_Widght_Name_Second->setAlignment(Qt::AlignCenter);
     ui->lab_Widght_Name_Now->setWordWrap(false);
     ui->lab_Widght_Name_Second->setWordWrap(false);
-    ui->lab_Widght_Name_Now->setMinimumWidth(96);
-    ui->lab_Widght_Name_Now->setMaximumWidth(96);
-    ui->lab_Widght_Name_Second->setMinimumWidth(96);
-    ui->lab_Widght_Name_Second->setMaximumWidth(96);
+    ui->lab_Widght_Name_Now->setMinimumWidth(108);
+    ui->lab_Widght_Name_Now->setMaximumWidth(108);
+    ui->lab_Widght_Name_Second->setMinimumWidth(108);
+    ui->lab_Widght_Name_Second->setMaximumWidth(108);
     ui->btn_ControllerLight->setMinimumHeight(34);
     ui->btn_ControllerLight->setMaximumHeight(34);
     ui->lab_Message->setMinimumHeight(34);
@@ -1763,12 +1765,18 @@ void MainWindow::UpdateHeaderTitleStyle()
     auto applyTitle = [&](QLabel *label, bool primary) {
         QString text = label->text().trimmed();
         int size = fontMedium + 1;
-        if(text.length() >= 5)
-            size = fontMedium - 4;
-        else if(text.length() >= 4)
-            size = fontMedium - 3;
-        else if(text.length() >= 3)
-            size = fontMedium - 2;
+        int labelWidth = label->maximumWidth() > 0 ? label->maximumWidth() : label->width();
+        int textWidth = labelWidth > 0 ? labelWidth - 12 : 96;
+        for(; size >= 10; --size)
+        {
+            QFont font(fontName, size);
+            font.setBold(true);
+            QFontMetrics metrics(font);
+            if(metrics.horizontalAdvance(text) <= textWidth)
+            {
+                break;
+            }
+        }
 
         label->setWordWrap(false);
         label->setAlignment(Qt::AlignCenter);
@@ -3609,6 +3617,12 @@ void MainWindow::btn_Graphics_form_clicked()
 
 void MainWindow::ConnectAndQueryToPMAC()  // 轮询PMAC参数
 {
+    if(m_bAutoConnectStopped)
+    {
+        SetConnectionState(false);
+        return;
+    }
+
     if(/*PMAC_IsConnect && !m_bSysAdvancedDebuging && !MainWindow::g_StartToPMAC_CmdFlag
     && !m_bPLC_Resetting &&*/ PMAC_IsConnect && !m_bGCodePreprocesDownloading)   // 连接正常，未处于高级调试即可查询实时数据
     {
@@ -3659,7 +3673,6 @@ void MainWindow::TCP_IP_Connection()
             PMAC_IsConnect = true;
             m_bControllerOnline = false;
             m_nControllerPendingTick = 0;
-            m_nConnectFailed = 0;
             m_bAutoConnectStopped = false;
             SetConnectionState(false);
             break;
@@ -3788,6 +3801,7 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
     if(!m_bControllerOnline)
     {
         m_bControllerOnline = true;
+        m_nConnectFailed = 0;
         m_nControllerPendingTick = 0;
         SetConnectionState(true);
     }
