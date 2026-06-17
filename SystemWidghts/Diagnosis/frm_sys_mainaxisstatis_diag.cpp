@@ -250,6 +250,13 @@ void Frm_Sys_MainAxisStatis_Diag::SelectButtonSlot(QString btnName)
 
     btnName = btnName.remove(" ");
 
+    if(btnName == "面板诊断")
+    {
+        MainWindow::m_nWidghtIndexLast = MainWindow::m_nWidghtIndexNow;
+        MainWindow::m_strWidghtNameNow = "面板诊断";
+        MainWindow::m_nWidghtIndexNow = 14;
+    }
+
     if(btnName == "外设状态")
     {
         MainWindow::m_nWidghtIndexLast = MainWindow::m_nWidghtIndexNow;

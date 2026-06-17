@@ -48,6 +48,7 @@
 #include "SystemWidghts/Diagnosis/frm_sys_motor_diagnosis.h"
 #include "SystemWidghts/Diagnosis/frm_sys_coordinate_diagnosis.h"
 #include "SystemWidghts/Diagnosis/frm_overall_diagnosis.h"
+#include "SystemWidghts/Diagnosis/frm_sys_panel_diagnosis.h"
 #include "SystemWidghts/frm_sys_pitch_compensation.h"
 
 #include "GraphicsWidghts/frm_graphics.h"
@@ -759,6 +760,10 @@ public:
     void SystemSelectButtonSignal_13(QString btnName);
     void SystemTimeStart_13();
     void SystemTimeStop_13();
+
+    void SystemSelectButtonSignal_14(QString btnName);
+    void SystemTimeStart_14();
+    void SystemTimeStop_14();
 
     void GraphicsSelectButtonSignal_00(QString btnName);
     void GraphicsTimeStart_00();

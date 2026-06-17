@@ -3048,13 +3048,13 @@ void MainWindow::PageInitialize()   //初始化
 
     //每行三个  每个元素最长四个字  每个组最少十个元素
     m_strSystemChooseBtnName[5] << "辅轴状态" << "外设状态" << "电机状态"
-                                << "" << "" << ""
+                                << "面板诊断" << "" << ""
                                 << ""
                                 << "返回";
 
     //每行三个  每个元素最长四个字  每个组最少十个元素
     m_strSystemChooseBtnPicture[5]  << "system_main_axis" << "system_device" << "system_dx_motor-status"
-                                    << "" << "" << ""
+                                    << "system_diagnosis" << "" << ""
                                     << ""
                                     << "00-back";
 
@@ -3296,6 +3296,35 @@ void MainWindow::PageInitialize()   //初始化
     //每行三个  每个元素最长四个字  每个组最少十个元素
     m_strSystemChooseBtnPicture[13]  << "system_motor-add" << "system_motor-add" << "program_import"
                                      << "program_export" << "program_load" << "system_dx_loc-info"
+                                     << ""
+                                     << "00-back";
+
+    /*******************************
+     * 面板诊断界面 系统界面子界面  Diagnosis子界面
+     * 页面标志 SystemWidghts
+     * 页面编号 14
+    ********************************/
+    SystemWidght[14] = new Frm_Sys_Panel_Diagnosis;
+    ui->stackedWidget->addWidget(SystemWidght[14]);
+
+    connect(this,SIGNAL(SystemSelectButtonSignal_14(QString)),SystemWidght[14],SLOT(SelectButtonSlot(QString)));
+    connect(this,SIGNAL(SystemTimeStart_14()),SystemWidght[14],SLOT(TimeStart()));
+    connect(this,SIGNAL(SystemTimeStop_14()),SystemWidght[14],SLOT(TimeStop()));
+    m_SystemSelectBtnSignal.push_back(std::bind(&MainWindow::SystemSelectButtonSignal_14,this,std::placeholders::_1));
+    m_SystemTimeStart.push_back(std::bind(&MainWindow::SystemTimeStart_14,this));
+    m_SystemTimeStop.push_back(std::bind(&MainWindow::SystemTimeStop_14,this));
+
+    connect(SystemWidght[14],SIGNAL(SendData(QByteArray,QString,int,int)),this,SLOT(TCP_Send_CMD_Online(QByteArray,QString,int,int)));
+
+    //每行三个  每个元素最长四个字  每个组最少十个元素
+    m_strSystemChooseBtnName[14] << "" << "" << ""
+                                 << "" << "" << ""
+                                 << ""
+                                 << "返回";
+
+    //每行三个  每个元素最长四个字  每个组最少十个元素
+    m_strSystemChooseBtnPicture[14]  << "" << "" << ""
+                                     << "" << "" << ""
                                      << ""
                                      << "00-back";
 

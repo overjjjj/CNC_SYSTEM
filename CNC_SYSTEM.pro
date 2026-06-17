@@ -51,6 +51,7 @@ SOURCES += \
     SystemWidghts/Diagnosis/frm_sys_mainaxisstatis_diag.cpp \
     SystemWidghts/Diagnosis/frm_sys_motor_diagnosis.cpp \
     SystemWidghts/Diagnosis/frm_sys_out_diagnosis.cpp \
+    SystemWidghts/Diagnosis/frm_sys_panel_diagnosis.cpp \
     SystemWidghts/Diagnosis/frm_sys_position_diagnosis.cpp \
     SystemWidghts/Diagnosis/frm_sys_servaxis_diagn.cpp \
     SystemWidghts/frm_sys_advanced_debug.cpp \
@@ -124,6 +125,7 @@ HEADERS += \
     SystemWidghts/Diagnosis/frm_sys_mainaxisstatis_diag.h \
     SystemWidghts/Diagnosis/frm_sys_motor_diagnosis.h \
     SystemWidghts/Diagnosis/frm_sys_out_diagnosis.h \
+    SystemWidghts/Diagnosis/frm_sys_panel_diagnosis.h \
     SystemWidghts/Diagnosis/frm_sys_position_diagnosis.h \
     SystemWidghts/Diagnosis/frm_sys_servaxis_diagn.h \
     SystemWidghts/frm_sys_advanced_debug.h \
