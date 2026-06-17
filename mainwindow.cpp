@@ -13,6 +13,21 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 
+namespace {
+void SetPanelBit(uint32_t &value, int bit, bool enabled)
+{
+    const uint32_t mask = (1u << bit);
+    if(enabled)
+    {
+        value |= mask;
+    }
+    else
+    {
+        value &= ~mask;
+    }
+}
+}
+
 double MainWindow::m_dMacMotorX = 0.00;//X轴机械坐标
 double MainWindow::m_dMacMotorY = 0.00;//Y轴机械坐标
 double MainWindow::m_dMacMotorZ = 0.00;//Z轴机械坐标
@@ -11537,7 +11552,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,0);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Manual, true);
 
                oprate_Str = "控制面板按下手动模式";
 
@@ -11552,7 +11567,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "hand up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,0);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Manual, false);
 
                SendAppToPMAC();
 
@@ -11566,7 +11581,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,1);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Handwheel, true);
 
                oprate_Str = "控制面板按下手轮模式";
 
@@ -11581,7 +11596,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "handWheel up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,1);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Handwheel, false);
 
                SendAppToPMAC();
 
@@ -11596,7 +11611,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,2);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Jog, true);
 
                oprate_Str = "控制面板按下寸动模式";
 
@@ -11610,7 +11625,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "cun dong up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,2);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Jog, false);
 
                SendAppToPMAC();
 
@@ -11625,7 +11640,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,3);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Home, true);
 
                oprate_Str = "控制面板按下回零模式";
 
@@ -11639,7 +11654,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "home up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,3);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Home, false);
 
                SendAppToPMAC();
 
@@ -11654,7 +11669,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,4);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX1, true);
 
                oprate_Str = "控制面板按下寸动 X1倍率";
 
@@ -11670,7 +11685,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
                //qDebug() << "X1 up"<< "\n";
 
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,4);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX1, false);
 
                SendAppToPMAC();
 
@@ -11684,7 +11699,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,5);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX10, true);
 
                oprate_Str = "控制面板按下寸动 X10倍率";
 
@@ -11700,7 +11715,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
 
                //qDebug() << "X10 up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,5);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX10, false);
 
                SendAppToPMAC();
 
@@ -11714,7 +11729,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,6);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX100, true);
 
                oprate_Str = "控制面板按下寸动 X100倍率";
 
@@ -11728,7 +11743,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "X100 up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,6);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX100, false);
 
                SendAppToPMAC();
 
@@ -11741,7 +11756,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,7);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX1000, true);
 
                oprate_Str = "控制面板按下寸动 X1000倍率";
 
@@ -11757,7 +11772,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
 
                //qDebug() << "X1000 up" << "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,7);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_HandwheelX1000, false);
 
                SendAppToPMAC();
 
@@ -11771,9 +11786,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,8);
-
                oprate_Str = "控制面板按下自动模式";
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Auto, true);
 
                WriteOperatLogInfo(oprate_Str);
 
@@ -11786,7 +11800,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "Auto up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,8);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Auto, false);
 
                SendAppToPMAC();
 
@@ -11801,9 +11815,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,9);
-
                oprate_Str = "控制面板按下MDI模式";
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_MDI, true);
 
                WriteOperatLogInfo(oprate_Str);
 
@@ -11815,7 +11828,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "MDI up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,9);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_MDI, false);
 
                SendAppToPMAC();
 
@@ -11831,9 +11844,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,10);
-
                oprate_Str = "控制面板按下单段";
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_SingleBlock, true);
 
                WriteOperatLogInfo(oprate_Str);
 
@@ -11846,7 +11858,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "dan duan up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,10);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_SingleBlock, false);
 
                SendAppToPMAC();
 
@@ -11861,9 +11873,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,11);
-
                oprate_Str = "控制面板按下寸动 M01选择";
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_OptionalStopM01, true);
 
                WriteOperatLogInfo(oprate_Str);
 
@@ -11876,7 +11887,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "dan duan up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,11);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_OptionalStopM01, false);
 
                SendAppToPMAC();
 
@@ -12338,9 +12349,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,4);
-
                oprate_Str = "控制面板按下主轴反转按键";
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleReverse, true);
 
                WriteOperatLogInfo(oprate_Str);
 
@@ -12353,7 +12363,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
 
                //qDebug() << "MainAxis fan zhuan up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,4);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleReverse, false);
 
               SendAppToPMAC();
 
@@ -12370,7 +12380,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,5);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleStop, true);
 
                oprate_Str = "控制面板按下主轴停止按键";
 
@@ -12384,7 +12394,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "MainAxis Stop up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,5);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleStop, false);
 
                SendAppToPMAC();
 
@@ -12398,7 +12408,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,6);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleForward, true);
 
                oprate_Str = "控制面板按下主轴正转按键";
 
@@ -12412,7 +12422,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "MainAxis zheng zhuan up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,6);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_SpindleForward, false);
 
                SendAppToPMAC();
 
@@ -12619,7 +12629,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,7);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Reset, true);
 
                SendAppToPMAC();
 
@@ -12627,7 +12637,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            }
            //释放
            else if (keyInfo_Val == 0x02) {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,7);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, PanelKeyMap::P2092_Reset, false);
 
 
               SendAppToPMAC();
@@ -12688,7 +12698,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,21);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_EmergencyStop, true);
 
                SendAppToPMAC();
 
@@ -12698,7 +12708,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
                //qDebug() << "Quick stop up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,21);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, PanelKeyMap::P2094_EmergencyStop, false);
 
               SendAppToPMAC();
 
@@ -12737,7 +12747,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            {
 
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,19);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_CycleStart, true);
 
                /*if(G_codelist.length() < 1)
                {
@@ -12787,7 +12797,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "Start up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,19);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_CycleStart, false);
 
                SendAppToPMAC();
 
@@ -12803,7 +12813,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,20);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_CycleStop, true);
 
               SendAppToPMAC();
 
@@ -12813,7 +12823,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            else if (keyInfo_Val == 0x02) {
               // qDebug() << "Stop up"<< "\n";
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,20);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_CycleStop, false);
 
                SendAppToPMAC();
 
