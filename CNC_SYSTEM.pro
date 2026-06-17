@@ -149,6 +149,7 @@ HEADERS += \
     mynctraslate.h \
     myoperationlog.h \
     myqfilesystemmodel.h \
+    panelkeymap.h \
     mythread.h \
     point.h \
     pre_compile.h \

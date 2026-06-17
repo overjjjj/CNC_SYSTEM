@@ -1,6 +1,7 @@
 ﻿#include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include "hmidesignstyle.h"
+#include "panelkeymap.h"
 #include <QElapsedTimer>
 #include <QAbstractItemView>
 #include <QFrame>
@@ -5033,14 +5034,14 @@ void MainWindow::CycleDataAssignment(QStringList cycleData)   //循环数据赋�
     }
 
     MyGlobalValDef::m_KeyVal_PMAC_App.P_2092 =  cycleData[92].toUInt();       //面板背光-1
-    MyGlobalValDef::m_KeyVal_PMAC_App.P_2903 =  cycleData[93].toUInt();       //面板背光-2
+    MyGlobalValDef::m_KeyVal_PMAC_App.P_2093 =  cycleData[93].toUInt();       //面板输出灯-2
     MyGlobalValDef::m_KeyVal_PMAC_App.P_2094 =  cycleData[94].toInt();        //面板背光-3
 
 //    qDebug() << "MyGlobalValDef::m_KeyVal_PMAC_App.P_1092_1 = " << MyGlobalValDef::m_KeyVal_PMAC_App.P_2092;
 
 //    qDebug() << "MyGlobalValDef::m_KeyVal_PMAC_App.P_1093_1 = " << MyGlobalValDef::m_KeyVal_PMAC_App.P_2903;
 
-    if((m_nOld_P1092 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2092) || (m_nOld_P1093 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2903) || (m_nOld_P1094 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2094))
+    if((m_nOld_P1092 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2092) || (m_nOld_P1093 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2093) || (m_nOld_P1094 != MyGlobalValDef::m_KeyVal_PMAC_App.P_2094))
     {
 
        // qDebug() <<
@@ -5135,16 +5136,16 @@ void MainWindow::CycleDataAssignment(QStringList cycleData)   //循环数据赋�
         //斜车
 #ifdef Debug_INCLINE
         PMACToBoardByP1092(MyGlobalValDef::m_KeyVal_PMAC_App.P_2092);
-        PMACToBoardByP1093(MyGlobalValDef::m_KeyVal_PMAC_App.P_2903);
+        PMACToBoardByP1093(MyGlobalValDef::m_KeyVal_PMAC_App.P_2093);
         PMACToBoardByP1094(MyGlobalValDef::m_KeyVal_PMAC_App.P_2094);
 
         //平车
 #else
-        PMACToBoardforPC(MyGlobalValDef::m_KeyVal_PMAC_App.P_2092,MyGlobalValDef::m_KeyVal_PMAC_App.P_2903);
+        PMACToBoardforPC(MyGlobalValDef::m_KeyVal_PMAC_App.P_2092,MyGlobalValDef::m_KeyVal_PMAC_App.P_2093);
 #endif
 
         m_nOld_P1092 = MyGlobalValDef::m_KeyVal_PMAC_App.P_2092;
-        m_nOld_P1093 = MyGlobalValDef::m_KeyVal_PMAC_App.P_2903;
+        m_nOld_P1093 = MyGlobalValDef::m_KeyVal_PMAC_App.P_2093;
 
         m_nOld_P1094 = MyGlobalValDef::m_KeyVal_PMAC_App.P_2094;
 
@@ -6734,7 +6735,7 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
     qDebug() << "keyInfo_Val " << QString::number(keyInfo_Val,16)<< "\n";
 
     MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = 0;
-    MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = 0;
+    MyGlobalValDef::m_KeyVal_App_PMAC.P_2093 = 0;
     MyGlobalValDef::m_KeyVal_App_PMAC.P_2094 = 0;
 
     bool bufflag[10] = {false,};
@@ -13354,10 +13355,11 @@ void MainWindow::SendAppToPMAC()
     {
 //        if(MainWindow::m_bSerial_SendFlag&&(!MainWindow::m_bPMAC_InCommunication))
         {
+            // P2092/P2093/P2094 bit definitions are centralized in panelkeymap.h.
             //qDebug() << "this is send P2092 P2093";
 //            MainWindow::m_bPMAC_InCommunication = true;
             QString str2092 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092);
-            QString str2093 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903);
+            QString str2093 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093);
             QString str2094 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2094);
             QString sendData = QString("CLOSE P2092 = %1 P2093 = %2 P2094 = %3 ").arg(str2092).arg(str2093).arg(str2094);
             qDebug()<<sendData;
@@ -13869,7 +13871,7 @@ void MainWindow::revAppToPMAC()
 //        }
 //        MainWindow::m_bPMAC_InCommunication = true;
 //        QString str2092 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2092);
-//        QString str2093 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903);
+//        QString str2093 = QString("%1").arg(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093);
 //        QString sendData = QString("CLOSE P2092 = %1 P2093 = %2 ").arg(str2092).arg(str2093);
 //        qDebug()<<sendData;
 //        TCP_Send_CMD_Online(sendData.toLatin1());
@@ -13907,7 +13909,7 @@ void MainWindow::revWarning(QString warn_str)
 void MainWindow::InitGlobal()
 {
     MyGlobalValDef::m_KeyVal_App_PMAC.P_2092 = 0;
-    MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = 0;
+    MyGlobalValDef::m_KeyVal_App_PMAC.P_2093 = 0;
 
 }
 
