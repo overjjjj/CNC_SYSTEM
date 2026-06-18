@@ -3664,6 +3664,12 @@ void MainWindow::btn_Graphics_form_clicked()
 
 void MainWindow::ConnectAndQueryToPMAC()  // 轮询PMAC参数
 {
+    if(m_bManualConnecting)
+    {
+        SetConnectionState(false);
+        return;
+    }
+
     if(m_bAutoConnectStopped)
     {
         SetConnectionState(false);
@@ -3686,14 +3692,8 @@ void MainWindow::ConnectAndQueryToPMAC()  // 轮询PMAC参数
     return ;
 }
 
-void MainWindow::TCP_IP_Connection()
+bool MainWindow::TryTcpConnectionOnce()
 {
-    if(m_bAutoConnectStopped)
-    {
-        SetConnectionState(false);
-        return;
-    }
-
     m_sysParameter->beginGroup("system");
     QString TCP_IP = m_sysParameter->value("TCP_IP").toString();
     int TCP_Port = m_sysParameter->value("TCP_Port").toInt();
@@ -3705,23 +3705,45 @@ void MainWindow::TCP_IP_Connection()
     QString serverip = TCP_IP;
     //服务器PORT
     int serverport = TCP_Port;
-    
-#if 1
+
     if(myTcpThread == nullptr)
     {
         myTcpThread = new TcpController;
         connect(myTcpThread, SIGNAL(recvDataSignal(QString)),this,SLOT(ParseTcpRecvData(QString)));
     }
 
+    if(myTcpThread->connectServer(serverip,serverport))
+    {
+        PMAC_IsConnect = true;
+        m_bControllerOnline = false;
+        m_nControllerPendingTick = 0;
+        m_bAutoConnectStopped = false;
+        SetConnectionState(false);
+        return true;
+    }
+
+    return false;
+}
+
+void MainWindow::TCP_IP_Connection()
+{
+    if(m_bManualConnecting)
+    {
+        SetConnectionState(false);
+        return;
+    }
+
+    if(m_bAutoConnectStopped)
+    {
+        SetConnectionState(false);
+        return;
+    }
+
+#if 1
     if(m_nConnectFailed < 10)
     {
-        if(myTcpThread->connectServer(serverip,serverport))
+        if(TryTcpConnectionOnce())
         {
-            PMAC_IsConnect = true;
-            m_bControllerOnline = false;
-            m_nControllerPendingTick = 0;
-            m_bAutoConnectStopped = false;
-            SetConnectionState(false);
             return;
         }
         else
@@ -3768,7 +3790,7 @@ void MainWindow::ManualConnectController()
     }
     if(m_bManualConnecting)
     {
-        RecvPromptInfo(QString("正在手动连接控制器，第%1/10次").arg(m_nManualConnectAttempt));
+        RecvPromptInfo(QString("控制器连接中，第%1/10次").arg(m_nManualConnectAttempt));
         return;
     }
 
@@ -3778,7 +3800,7 @@ void MainWindow::ManualConnectController()
     m_bPMAC_Reconnect = false;
     m_bManualConnecting = true;
     SetConnectionState(false);
-    RecvPromptInfo("正在手动连接控制器，第1/10次");
+    RecvPromptInfo("控制器连接中，第1/10次");
 
     ManualConnectAttempt();
 }
@@ -3806,30 +3828,36 @@ void MainWindow::ManualConnectAttempt()
     }
 
     m_nManualConnectAttempt++;
-    m_nConnectFailed = m_nManualConnectAttempt - 1;
-    RecvPromptInfo(QString("正在手动连接控制器，第%1/10次").arg(m_nManualConnectAttempt));
-    TCP_IP_Connection();
-    if(PMAC_IsConnect)
+    RecvPromptInfo(QString("控制器连接中，第%1/10次").arg(m_nManualConnectAttempt));
+    SetConnectionState(false);
+
+    SetControllerDisconnected(false);
+    bool bTcpConnected = TryTcpConnectionOnce();
+    if(bTcpConnected)
     {
-        m_bManualConnecting = false;
         m_bParameterInit = true;
         ParameterInitialization();
         GCodePreproces();
     }
+
+    if(m_bControllerOnline)
+    {
+        m_bManualConnecting = false;
+        RecvPromptInfo("控制器已连接");
+        return;
+    }
+
+    if(m_nManualConnectAttempt >= 10)
+    {
+        m_bManualConnecting = false;
+        m_bParameterInit = false;
+        m_bGCodePreprocesFinish = true;
+        SetControllerDisconnected(true);
+        RecvPromptInfo("控制器未连接");
+    }
     else
     {
-        if(m_nManualConnectAttempt >= 10)
-        {
-            m_bManualConnecting = false;
-            m_bParameterInit = false;
-            m_bGCodePreprocesFinish = true;
-            SetControllerDisconnected(true);
-            RecvPromptInfo("控制器未连接");
-        }
-        else
-        {
-            QTimer::singleShot(2000, this, &MainWindow::ManualConnectAttempt);
-        }
+        QTimer::singleShot(2000, this, &MainWindow::ManualConnectAttempt);
     }
 }
 
@@ -3870,6 +3898,12 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
 //    qDebug()<<"jin  222";
     if(recvData[0] != "0")
     {
+        if(m_bManualConnecting)
+        {
+            qDebug() << "manual reconnect recv error:" << recvData[0].toInt();
+            return ;
+        }
+
         m_nConnectFailed++;
         qDebug() << "this is recvData[0] no Zero";
         qDebug()<<" PMAC 返回   " << recvData[0].toInt();
@@ -3894,6 +3928,7 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
     if(!m_bControllerOnline)
     {
         m_bControllerOnline = true;
+        m_bManualConnecting = false;
         m_nConnectFailed = 0;
         m_nControllerPendingTick = 0;
         SetConnectionState(true);

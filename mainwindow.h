@@ -603,6 +603,7 @@ public:
     void setAppSize(int remainH);                                 // 设置界面尺寸
     void ConnectAndQueryToPMAC();                                 // 轮询PMAC参数
     void TCP_IP_Connection();                                     // TCP连接
+    bool TryTcpConnectionOnce();                                  // 单次TCP连接尝试
     void TCP_IP_DisConnection();                                  // TCP断开连接
     void CycleDataAssignment(QStringList cycleData);              // 循环数据赋值
 
