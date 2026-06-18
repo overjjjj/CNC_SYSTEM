@@ -3835,9 +3835,8 @@ void MainWindow::ManualConnectAttempt()
     bool bTcpConnected = TryTcpConnectionOnce();
     if(bTcpConnected)
     {
-        m_bParameterInit = true;
-        ParameterInitialization();
-        GCodePreproces();
+        QString probeWidget = "MainWindow";
+        myTcpThread->sendData(QByteArray("P1000"), probeWidget, 0, 9000);
     }
 
     if(m_bControllerOnline)
@@ -3864,6 +3863,10 @@ void MainWindow::ManualConnectAttempt()
 bool MainWindow::TCP_Send_CMD_Online(QByteArray strSendData,QString strComWidght,int type,int id)
 {
 //    teststartTime = QDateTime::currentDateTime();
+    if(m_bManualConnecting)
+    {
+        return false;
+    }
 
 //    qDebug()<< "发送命令编号 = "<<m_nCurrentSendNumber;
 //    qDebug()<< "strSendData = " << strSendData;
@@ -3888,6 +3891,7 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
 //    qDebug() << "this is ParseTCP RevData";
 
     QStringList recvData = strRecv.split("./_");
+    bool bWasManualConnecting = m_bManualConnecting;
 //    m_nCurrentSendNumber++;
 //    qDebug()<<"jin  111";
     if(recvData.length() < 0)
@@ -3932,6 +3936,14 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
         m_nConnectFailed = 0;
         m_nControllerPendingTick = 0;
         SetConnectionState(true);
+        if(bWasManualConnecting)
+        {
+            RecvPromptInfo("控制器已连接");
+            m_bParameterInit = true;
+            ParameterInitialization();
+            GCodePreproces();
+            return ;
+        }
     }
     if(recvData[1] != nullptr)
     {
