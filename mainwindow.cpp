@@ -377,7 +377,7 @@ void MainWindow::setAppSize(int remainH)
 
 void MainWindow::WriteNumber()
 {
-    if(PMAC_IsConnect && !m_bControllerOnline)
+    if(PMAC_IsConnect && !m_bControllerOnline && !m_bManualConnecting)
     {
         m_nControllerPendingTick++;
         if(m_nControllerPendingTick >= 1000)
@@ -1743,7 +1743,7 @@ void MainWindow::SetConnectionState(bool bConnect)     //设置连接状态   tr
     }
     else
     {
-        if(PMAC_IsConnect && !m_bControllerOnline)
+        if(m_bManualConnecting || (PMAC_IsConnect && !m_bControllerOnline))
         {
             ui->btn_ControllerLight->setStyleSheet(HmiDesignStyle::connectionStateStyle("connecting"));
             ui->btn_ControllerLight->setText("控制器连接中");
@@ -3713,7 +3713,7 @@ void MainWindow::TCP_IP_Connection()
         connect(myTcpThread, SIGNAL(recvDataSignal(QString)),this,SLOT(ParseTcpRecvData(QString)));
     }
 
-    while(m_nConnectFailed < 10)
+    if(m_nConnectFailed < 10)
     {
         if(myTcpThread->connectServer(serverip,serverport))
         {
@@ -3722,7 +3722,7 @@ void MainWindow::TCP_IP_Connection()
             m_nControllerPendingTick = 0;
             m_bAutoConnectStopped = false;
             SetConnectionState(false);
-            break;
+            return;
         }
         else
         {
@@ -3766,24 +3766,70 @@ void MainWindow::ManualConnectController()
         RecvPromptInfo("控制器已连接");
         return;
     }
+    if(m_bManualConnecting)
+    {
+        RecvPromptInfo(QString("正在手动连接控制器，第%1/10次").arg(m_nManualConnectAttempt));
+        return;
+    }
 
     m_nConnectFailed = 0;
+    m_nManualConnectAttempt = 0;
     m_bAutoConnectStopped = false;
     m_bPMAC_Reconnect = false;
-    RecvPromptInfo("正在手动连接控制器");
+    m_bManualConnecting = true;
+    SetConnectionState(false);
+    RecvPromptInfo("正在手动连接控制器，第1/10次");
 
+    ManualConnectAttempt();
+}
+
+void MainWindow::ManualConnectAttempt()
+{
+    if(!m_bManualConnecting)
+    {
+        return;
+    }
+    if(PMAC_IsConnect && m_bControllerOnline)
+    {
+        m_bManualConnecting = false;
+        RecvPromptInfo("控制器已连接");
+        return;
+    }
+    if(m_nManualConnectAttempt >= 10)
+    {
+        m_bManualConnecting = false;
+        m_bParameterInit = false;
+        m_bGCodePreprocesFinish = true;
+        SetControllerDisconnected(true);
+        RecvPromptInfo("控制器未连接");
+        return;
+    }
+
+    m_nManualConnectAttempt++;
+    m_nConnectFailed = m_nManualConnectAttempt - 1;
+    RecvPromptInfo(QString("正在手动连接控制器，第%1/10次").arg(m_nManualConnectAttempt));
     TCP_IP_Connection();
     if(PMAC_IsConnect)
     {
+        m_bManualConnecting = false;
         m_bParameterInit = true;
         ParameterInitialization();
         GCodePreproces();
     }
     else
     {
-        m_bParameterInit = false;
-        m_bGCodePreprocesFinish = true;
-        RecvPromptInfo("控制器未连接");
+        if(m_nManualConnectAttempt >= 10)
+        {
+            m_bManualConnecting = false;
+            m_bParameterInit = false;
+            m_bGCodePreprocesFinish = true;
+            SetControllerDisconnected(true);
+            RecvPromptInfo("控制器未连接");
+        }
+        else
+        {
+            QTimer::singleShot(2000, this, &MainWindow::ManualConnectAttempt);
+        }
     }
 }
 
@@ -3834,7 +3880,7 @@ void MainWindow::ParseTcpRecvData(QString strRecv)    //解析Tcp返回数据
             SetControllerDisconnected(true);
             RecvPromptInfo("控制器连接失败，请检查网络后手动连接");
         }
-        else if (!m_bPMAC_Reconnect && !m_bAutoConnectStopped) {
+        else if (!m_bPMAC_Reconnect && !m_bAutoConnectStopped && !m_bManualConnecting) {
             m_bPMAC_Reconnect = true;
             SetControllerDisconnected(false);
             TCP_IP_Connection();

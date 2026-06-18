@@ -459,7 +459,9 @@ public:
     int m_nLastWidghts = -1;               // 上一界面序号
     int m_nChooseBtnStart = 0;             // 初始按钮序号
     int m_nConnectFailed = 0;              // 连接失败计数
+    int m_nManualConnectAttempt = 0;       // 手动连接尝试次数
     bool m_bAutoConnectStopped = false;    // 自动连接失败过多后停止自动重连
+    bool m_bManualConnecting = false;      // 手动连接流程进行中
     int m_nControllerPendingTick = 0;      // 控制器在线确认等待计数
     int m_nAlarmStartCount = 0;            // 报警开始计数
     int m_nPageFlushCount = 0;             // 页面刷新计数，达到次数才刷新界面，获取PMAC心跳数据
@@ -822,6 +824,7 @@ private slots:
 
     void ParseTcpRecvData(QString strRecv);                       // 解析Tcp返回数据
     void ManualConnectController();                                // 手动连接控制器
+    void ManualConnectAttempt();                                   // 手动连接单次尝试
 
     void GCodePreproces();   //准备下载G代码
 
