@@ -66,6 +66,7 @@ SOURCES += \
     buttoncustomcontrol.cpp \
     calculate.cpp \
     frm_message_box.cpp \
+    grindingprocessstore.cpp \
     hmidesignstyle.cpp \
     main.cpp \
     mainwindow.cpp \
@@ -140,6 +141,7 @@ HEADERS += \
     buttoncustomcontrol.h \
     calculate.h \
     frm_message_box.h \
+    grindingprocessstore.h \
     hmidesignstyle.h \
     mainwindow.h \
     mycombox.h \
