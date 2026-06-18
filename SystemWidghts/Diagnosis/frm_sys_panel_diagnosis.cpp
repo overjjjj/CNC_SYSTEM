@@ -3,6 +3,7 @@
 #include "mainwindow.h"
 #include "myglobalvaldef.h"
 
+#include <QColor>
 #include <QDebug>
 #include <QHeaderView>
 #include <QHBoxLayout>
@@ -24,7 +25,7 @@ const QStringList kP2093Names = {
 const QStringList kP2094Names = {
     "K4", "K5", "K6", "K7", "主轴定位", "主轴反转", "主轴停止", "主轴正转",
     "急停", "润滑", "刀具启停", "预留11", "预留12", "预留13", "预留14", "预留15",
-    "预留16", "预留17", "预留18", "预留19", "预留20", "预留21", "预留22", "预留23"
+    "待确认16", "待确认17", "待确认18", "待确认19", "待确认20", "待确认21", "待确认22", "待确认23"
 };
 }
 
@@ -51,15 +52,15 @@ void Frm_Sys_Panel_Diagnosis::BuildUi()
     QLabel *title = new QLabel("面板按键诊断 P2092 / P2093 / P2094", this);
     title->setObjectName("titleLabel");
     title->setAlignment(Qt::AlignCenter);
-    title->setMinimumHeight(36);
+    title->setMinimumHeight(34);
     mainLayout->addWidget(title);
 
     QHBoxLayout *groupsLayout = new QHBoxLayout;
     groupsLayout->setContentsMargins(0, 0, 0, 0);
     groupsLayout->setSpacing(6);
-    groupsLayout->addWidget(CreateGroup("P2092 面板输入组 1", &m_p2092));
-    groupsLayout->addWidget(CreateGroup("P2093 面板输入组 2", &m_p2093));
-    groupsLayout->addWidget(CreateGroup("P2094 面板输入组 3", &m_p2094));
+    groupsLayout->addWidget(CreateGroup("P2092 输入组 1 / P1092 灯反馈", &m_p2092));
+    groupsLayout->addWidget(CreateGroup("P2093 输入组 2 / P1093 灯反馈", &m_p2093));
+    groupsLayout->addWidget(CreateGroup("P2094 输入组 3 / P1094 灯反馈", &m_p2094));
     mainLayout->addLayout(groupsLayout);
 }
 
@@ -73,13 +74,14 @@ QWidget *Frm_Sys_Panel_Diagnosis::CreateGroup(const QString &title, PanelGroupVi
     QLabel *titleLabel = new QLabel(title, widget);
     titleLabel->setObjectName("groupTitleLabel");
     titleLabel->setAlignment(Qt::AlignCenter);
-    titleLabel->setMinimumHeight(30);
+    titleLabel->setMinimumHeight(28);
     layout->addWidget(titleLabel);
 
     group->valueLabel = new QLabel(widget);
     group->valueLabel->setObjectName("valueLabel");
-    group->valueLabel->setMinimumHeight(34);
+    group->valueLabel->setMinimumHeight(50);
     group->valueLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    group->valueLabel->setWordWrap(true);
     group->valueLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     layout->addWidget(group->valueLabel);
 
@@ -92,26 +94,32 @@ QWidget *Frm_Sys_Panel_Diagnosis::CreateGroup(const QString &title, PanelGroupVi
 
 void Frm_Sys_Panel_Diagnosis::InitTable(QTableWidget *table)
 {
-    table->setColumnCount(3);
+    table->setColumnCount(5);
     table->setRowCount(24);
-    table->setHorizontalHeaderLabels(QStringList() << "位" << "定义" << "值");
+    table->setHorizontalHeaderLabels(QStringList() << "位" << "功能" << "输入" << "灯" << "状态");
     table->verticalHeader()->setVisible(false);
     table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
     table->setSelectionMode(QAbstractItemView::NoSelection);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setFocusPolicy(Qt::NoFocus);
     table->setAlternatingRowColors(true);
-    table->verticalHeader()->setDefaultSectionSize(24);
+    table->verticalHeader()->setDefaultSectionSize(22);
 
     for(int row = 0; row < 24; ++row)
     {
         table->setItem(row, 0, new QTableWidgetItem(QString::number(row)));
         table->setItem(row, 1, new QTableWidgetItem);
         table->setItem(row, 2, new QTableWidgetItem("0"));
+        table->setItem(row, 3, new QTableWidgetItem("0"));
+        table->setItem(row, 4, new QTableWidgetItem("空闲"));
         table->item(row, 0)->setTextAlignment(Qt::AlignCenter);
         table->item(row, 2)->setTextAlignment(Qt::AlignCenter);
+        table->item(row, 3)->setTextAlignment(Qt::AlignCenter);
+        table->item(row, 4)->setTextAlignment(Qt::AlignCenter);
     }
 }
 
@@ -128,16 +136,17 @@ void Frm_Sys_Panel_Diagnosis::SetPageBackground()
 
     const QString style = QString(
         "Frm_Sys_Panel_Diagnosis{background-color:%1;}"
-        "QLabel#titleLabel,QLabel#groupTitleLabel{color:%2;font-family:%3;font-size:%4pt;background-color:%5;}"
-        "QLabel#valueLabel{color:%6;font-family:%3;font-size:%4pt;background-color:#ffffff;border:1px solid #9bbce0;padding-left:6px;}"
-        "QTableWidget{color:%6;font-family:%3;font-size:%4pt;background-color:#ffffff;alternate-background-color:#eef6ff;gridline-color:#c9d8e8;}"
-        "QHeaderView::section{color:%2;font-family:%3;font-size:%4pt;background-color:%5;border:1px solid #9bbce0;}")
+        "QLabel#titleLabel,QLabel#groupTitleLabel{color:%2;font-family:%3;font-size:%4pt;background-color:%5;border-radius:4px;}"
+        "QLabel#valueLabel{color:%6;font-family:%3;font-size:%7pt;background-color:#ffffff;border:1px solid #9bbce0;padding-left:6px;}"
+        "QTableWidget{color:%6;font-family:%3;font-size:%7pt;background-color:#ffffff;alternate-background-color:#eef6ff;gridline-color:#c9d8e8;}"
+        "QHeaderView::section{color:%2;font-family:%3;font-size:%7pt;background-color:%5;border:1px solid #9bbce0;}")
         .arg(subPageGroundColor)
         .arg(fontColor)
         .arg(fontName)
         .arg(fontMedium)
         .arg(titleBarGroundColor)
-        .arg(fontLargeColor);
+        .arg(fontLargeColor)
+        .arg(qMax(fontMedium - 2, 9));
     setStyleSheet(style);
 }
 
@@ -154,41 +163,66 @@ void Frm_Sys_Panel_Diagnosis::SelectButtonSlot(QString btnName)
 
 void Frm_Sys_Panel_Diagnosis::StateRefresh()
 {
-    RefreshGroup(m_p2092, "P2092", MyGlobalValDef::m_KeyVal_App_PMAC.P_2092, kP2092Names);
-    RefreshGroup(m_p2093, "P2093", MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, kP2093Names);
-    RefreshGroup(m_p2094, "P2094", MyGlobalValDef::m_KeyVal_App_PMAC.P_2094, kP2094Names);
+    RefreshGroup(m_p2092, "P2092", "P1092",
+                 MyGlobalValDef::m_KeyVal_App_PMAC.P_2092,
+                 MyGlobalValDef::m_KeyVal_PMAC_App.P_2092,
+                 kP2092Names);
+    RefreshGroup(m_p2093, "P2093", "P1093",
+                 MyGlobalValDef::m_KeyVal_App_PMAC.P_2093,
+                 MyGlobalValDef::m_KeyVal_PMAC_App.P_2093,
+                 kP2093Names);
+    RefreshGroup(m_p2094, "P2094", "P1094",
+                 MyGlobalValDef::m_KeyVal_App_PMAC.P_2094,
+                 MyGlobalValDef::m_KeyVal_PMAC_App.P_2094,
+                 kP2094Names);
 }
 
-void Frm_Sys_Panel_Diagnosis::RefreshGroup(const PanelGroupView &group, const QString &name, uint32_t value, const QStringList &bitNames)
+void Frm_Sys_Panel_Diagnosis::RefreshGroup(const PanelGroupView &group,
+                                           const QString &inputName,
+                                           const QString &lampName,
+                                           uint32_t inputValue,
+                                           uint32_t lampValue,
+                                           const QStringList &bitNames)
 {
-    group.valueLabel->setText(QString("%1 = %2    0x%3    %4")
-                              .arg(name)
-                              .arg(value)
-                              .arg(value, 8, 16, QLatin1Char('0')).toUpper()
-                              .arg(FormatBinary(value)));
+    group.valueLabel->setText(QString("%1输入 = %2  0x%3\n%4灯反馈 = %5  0x%6")
+                              .arg(inputName)
+                              .arg(inputValue)
+                              .arg(inputValue, 8, 16, QLatin1Char('0')).toUpper()
+                              .arg(lampName)
+                              .arg(lampValue)
+                              .arg(lampValue, 8, 16, QLatin1Char('0')).toUpper());
 
     for(int bit = 0; bit < 24; ++bit)
     {
-        const bool enabled = ((value >> bit) & 0x1u) != 0;
-        group.table->item(bit, 1)->setText(bitNames.value(bit));
-        group.table->item(bit, 2)->setText(enabled ? "1" : "0");
-        const QColor color = enabled ? QColor(70, 190, 90) : QColor(230, 230, 230);
-        group.table->item(bit, 2)->setBackground(color);
-    }
-}
+        const bool inputEnabled = ((inputValue >> bit) & 0x1u) != 0;
+        const bool lampEnabled = ((lampValue >> bit) & 0x1u) != 0;
+        QString status = "空闲";
+        QColor statusColor(230, 230, 230);
 
-QString Frm_Sys_Panel_Diagnosis::FormatBinary(uint32_t value) const
-{
-    QString text;
-    for(int bit = 23; bit >= 0; --bit)
-    {
-        text.append(((value >> bit) & 0x1u) ? '1' : '0');
-        if(bit > 0 && bit % 4 == 0)
+        if(inputEnabled && lampEnabled)
         {
-            text.append(' ');
+            status = "已确认";
+            statusColor = QColor(70, 190, 90);
         }
+        else if(inputEnabled)
+        {
+            status = "等待反馈";
+            statusColor = QColor(255, 220, 90);
+        }
+        else if(lampEnabled)
+        {
+            status = "仅灯反馈";
+            statusColor = QColor(120, 190, 230);
+        }
+
+        group.table->item(bit, 1)->setText(bitNames.value(bit));
+        group.table->item(bit, 2)->setText(inputEnabled ? "1" : "0");
+        group.table->item(bit, 3)->setText(lampEnabled ? "1" : "0");
+        group.table->item(bit, 4)->setText(status);
+        group.table->item(bit, 2)->setBackground(inputEnabled ? QColor(255, 236, 160) : QColor(245, 245, 245));
+        group.table->item(bit, 3)->setBackground(lampEnabled ? QColor(150, 215, 245) : QColor(245, 245, 245));
+        group.table->item(bit, 4)->setBackground(statusColor);
     }
-    return text;
 }
 
 void Frm_Sys_Panel_Diagnosis::TimeStart()

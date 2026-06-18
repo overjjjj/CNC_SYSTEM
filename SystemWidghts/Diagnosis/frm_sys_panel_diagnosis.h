@@ -35,8 +35,12 @@ private:
     void SetPageBackground();
     void InitTable(QTableWidget *table);
     QWidget *CreateGroup(const QString &title, PanelGroupView *group);
-    void RefreshGroup(const PanelGroupView &group, const QString &name, uint32_t value, const QStringList &bitNames);
-    QString FormatBinary(uint32_t value) const;
+    void RefreshGroup(const PanelGroupView &group,
+                      const QString &inputName,
+                      const QString &lampName,
+                      uint32_t inputValue,
+                      uint32_t lampValue,
+                      const QStringList &bitNames);
 
     QTimer *timer;
     QSettings *m_sysParameter;
