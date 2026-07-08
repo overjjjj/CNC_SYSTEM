@@ -9,6 +9,9 @@
 #include <QPalette>
 #include <QFont>
 #include <QKeyEvent>
+#include <QJsonObject>
+#include <QLineEdit>
+#include <QLabel>
 #include "mainwindow.h"
 
 namespace Ui {
@@ -27,7 +30,6 @@ public:
     QSettings* m_sysParameter;   //系统配置文件
     void SetPageBackground();  //设置页面背景
 
-
 signals:
     void SendData(QByteArray strSendData,QString strComWidght,int type = 0,int id = 0);
     void SendPromptInfo(QString strInfo); //发送提示信息
@@ -39,7 +41,41 @@ public slots:
    void TimeStop();
 
 private:
+    void LoadCurrentProcessToUi();
+    void UpdateProcessInfo(const QString &processName, const QString &sourceText);
+    bool SaveUiToCurrentProcess(QString *error = nullptr);
+    bool ReadMeasurementToJson(QJsonObject *measurement,
+                               QString *processName = nullptr,
+                               QString *error = nullptr) const;
+    void SaveCurrentProcessAs();
+    void LoadProcessFromFile();
+    void RestoreDefaultProcess();
+    QString CurrentMeasurementMode() const;
+    void ApplyMeasurementMode(const QString &mode);
+    void SetLineEditText(QLineEdit *lineEdit, const QJsonObject &object, const QString &key);
+    bool PutLineEditDouble(QJsonObject *object,
+                           const QString &key,
+                           QLineEdit *lineEdit,
+                           QString *error);
+    bool PutLineEditInt(QJsonObject *object,
+                        const QString &key,
+                        QLineEdit *lineEdit,
+                        int defaultValue,
+                        int minValue,
+                        QString *error);
+    bool ShowDownloadPreview();
+    bool BuildDownloadPreview(const QJsonObject &measurement,
+                              const QString &processName,
+                              QString *preview,
+                              QString *error) const;
+    bool SaveDownloadPreview(const QString &preview,
+                             QString *filePath,
+                             QString *error) const;
+
+private:
     Ui::Frm_Offset_Measurement *ui;
+    QLabel *m_processInfoLabel = nullptr;
+    QString m_processSourceText;
 };
 
 #endif // FRM_OFFSET_MEASUREMENT_H

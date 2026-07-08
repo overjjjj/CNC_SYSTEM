@@ -1,0 +1,77 @@
+﻿{
+  "说明": "本文件用于修磨参数下载预览和Markdown核对表的单位、范围、确认备注覆盖配置；缺失项会继续使用软件内置默认值，不会触发控制器下载。enumOptions用于记录枚举编码，例如0=正转；1=反转。",
+  "automatic": {
+    "P2001": {
+      "unit": "mm",
+      "range": "待现场确认",
+      "confirmation": "示例：现场确认后填写最小值~最大值"
+    },
+    "P220": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "砂轮转向编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P100": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "修磨方式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P201": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "主轴转向编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P202": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "循环模式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P203": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "修磨模式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    }
+  },
+  "manual": {
+    "P2001": {
+      "unit": "mm",
+      "range": "待现场确认",
+      "confirmation": "手动第1项含义需重点确认"
+    },
+    "P100": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "修磨方式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P109": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "砂轮转向编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P114": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "主轴转向编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P115": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "循环模式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    },
+    "P130": {
+      "unit": "枚举",
+      "range": "待现场确认",
+      "confirmation": "修磨模式编码待现场确认",
+      "enumOptions": "0=待确认；1=待确认"
+    }
+  }
+}

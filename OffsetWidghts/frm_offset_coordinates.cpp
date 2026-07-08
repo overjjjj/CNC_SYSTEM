@@ -930,17 +930,16 @@ void Frm_Offset_Coordinates::ImportPosCompen(int nPosition)  //导入位置补�
 
                 if(m_nMotorNumber > 4)
                 {
-//                    QString strMotor_B = ui->lab_mac_Data_B->text();
-//                    double m_dMotor_B;
-//                    m_dMotor_B = strMotor_B.toDouble();
-//                    tableWidget->setItem(nPosition, 2, new QTableWidgetItem(QString("%1").arg(m_dMotor_Y)));   //表格显示重新排序  X Y Z A B C
-//                    tableWidget->setItem(nPosition, 3, new QTableWidgetItem(QString("%1").arg(m_dMotor_Z)));   //表格显示重新排序
-//                    tableWidget->setItem(nPosition, 4, new QTableWidgetItem(QString("%1").arg(m_dMotor_A)));   //表格显示重新排序
-//                    tableWidget->setItem(nPosition, 5, new QTableWidgetItem(QString("%1").arg(m_dMotor_B)));   //表格显示重新排序
-//                    tableWidget->setItem(nPosition, 6, new QTableWidgetItem(QString("%1").arg(m_dMotor_C)));   //表格显示重新排序
-//                    strSendData.append(QString("p11%014=%2 ").arg(nPosition).arg(m_dMotor_B));
-//                    m_ConfigG54_G59->setValue(temp[nPosition] + "_B",m_dMotor_B);
-
+                    QString strMotor_B = ui->lab_mac_Data_B->text();
+                    double m_dMotor_B;
+                    m_dMotor_B = strMotor_B.toDouble();
+                    tableWidget->setItem(nPosition, 2, new QTableWidgetItem(QString("%1").arg(m_dMotor_Y)));   //????????  X Y Z A B C
+                    tableWidget->setItem(nPosition, 3, new QTableWidgetItem(QString("%1").arg(m_dMotor_Z)));   //????????
+                    tableWidget->setItem(nPosition, 4, new QTableWidgetItem(QString("%1").arg(m_dMotor_A)));   //????????
+                    tableWidget->setItem(nPosition, 5, new QTableWidgetItem(QString("%1").arg(m_dMotor_B)));   //????????
+                    tableWidget->setItem(nPosition, 6, new QTableWidgetItem(QString("%1").arg(m_dMotor_C)));   //????????
+                    strSendData.append(QString("p11%014=%2 ").arg(nPosition).arg(m_dMotor_B));
+                    m_ConfigG54_G59->setValue(temp[nPosition] + "_B",m_dMotor_B);
                     if(m_nMotorNumber > 5)
                     {
                         QString strMotor_U = ui->lab_mac_Data_U->text();

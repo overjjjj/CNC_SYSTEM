@@ -1,4 +1,4 @@
-#ifndef FRM_OFFSET_GRIND_AND_POLISH_H
+﻿#ifndef FRM_OFFSET_GRIND_AND_POLISH_H
 #define FRM_OFFSET_GRIND_AND_POLISH_H
 
 #include <QWidget>
@@ -9,6 +9,8 @@
 #include <QPalette>
 #include <QFont>
 #include <QKeyEvent>
+#include <QJsonObject>
+#include <QLabel>
 #include "mainwindow.h"
 
 namespace Ui {
@@ -47,7 +49,42 @@ public slots:
    void TimeStop();
 
 private:
+    void LoadCurrentProcessToUi();
+    void UpdateProcessInfo(const QString &processName, const QString &sourceText);
+    bool SaveUiToCurrentProcess(QString *error = nullptr);
+    void SaveCurrentProcessAs();
+    void LoadProcessFromFile();
+    void RestoreDefaultProcess();
+    void OpenParameterConfigDirectory();
+    bool ShowDownloadPreview(const QList<QLineEdit*> &lineEdits,
+                             const QStringList &pVariables,
+                             const QStringList &parameterNames,
+                             const QStringList &units,
+                             const QStringList &ranges,
+                             const QStringList &confirmationNotes,
+                             const QSet<int> &enumIndexes,
+                             const QSet<int> &nonNegativeIndexes,
+                             const QString &modeName);
+    bool BuildDownloadPreview(const QList<QLineEdit*> &lineEdits,
+                              const QStringList &pVariables,
+                              const QStringList &parameterNames,
+                              const QStringList &units,
+                              const QStringList &ranges,
+                              const QStringList &confirmationNotes,
+                              const QSet<int> &enumIndexes,
+                              const QSet<int> &nonNegativeIndexes,
+                              const QString &modeName,
+                              QString *preview,
+                              QString *error) const;
+    bool SaveDownloadPreview(const QString &preview, QString *filePath, QString *historyFilePath, QString *error) const;
+    void SetLineEditText(QLineEdit *lineEdit, const QJsonObject &object, const QString &key);
+    bool PutLineEditDouble(QJsonObject *object, const QString &key, QLineEdit *lineEdit, QString *error);
+
     Ui::Frm_Offset_Grind_And_Polish *ui;
+    QLabel *m_processInfoLabel = nullptr;
+    QString m_processSourceText;
 };
 
 #endif // FRM_OFFSET_GRIND_AND_POLISH_H
+
+

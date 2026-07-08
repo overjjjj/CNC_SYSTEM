@@ -10,7 +10,6 @@ qtFlattenResources()
 qtEnsurePluginResourcesCpp()
 
 rcc.input = RESOURCES
-rcc.CONFIG += add_inputs_as_makefile_deps
 rcc.name = RCC ${QMAKE_FILE_IN}
 
 !resources_big|ltcg|macx-xcode|wasm|contains(TEMPLATE, "vc.*") {
@@ -39,7 +38,6 @@ rcc.clean += $$RCC_CPP $$RCC_TMP
 
 }
 
-rcc.depends += $$QMAKE_RCC_EXE
 silent:rcc.commands = @echo rcc ${QMAKE_FILE_IN} && $$rcc.commands
 else:rcc.commands ~= s/&&/$$escape_expand(\\n\\t)/g
 QMAKE_EXTRA_COMPILERS += rcc

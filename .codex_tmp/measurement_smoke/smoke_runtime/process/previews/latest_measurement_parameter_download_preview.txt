@@ -1,0 +1,21 @@
+# 测量参数下载预览
+# 生成时间：2026-07-06T15:08:53
+# 工艺名称：preview_case
+# 说明：当前阶段仅导出测量配置复核文本，控制器 P 变量映射待确认，未下发控制器。
+
+measurement.mode = diameter    ; 测量方式（测量工件直径）
+measurement.probeDiameter = 21.100    ; 探针直径
+measurement.probeLength = 22.200    ; 探针长度
+measurement.ballDiameter = 23.300    ; 球直径
+measurement.probeCompX = 24.400    ; 测头偏摆补偿X
+measurement.count = 3    ; 探测次数，整数 >= 1
+measurement.probeSpeed = 26.600    ; 探测速度
+measurement.moveSpeed = 27.700    ; 移动速度
+measurement.overtravel = 28.800    ; 越程距离
+measurement.safeZ = 29.900    ; 安全距离Z
+measurement.ballCenterX = 30.100    ; 球心位置X
+measurement.ballCenterZ = 31.200    ; 球心位置Z
+measurement.startX = 32.300    ; 起始位置X
+measurement.startZ = 33.400    ; 起始位置Z
+measurement.startB1 = 34.500    ; 起始位置B1
+measurement.startB2 = 35.600    ; 起始位置B2

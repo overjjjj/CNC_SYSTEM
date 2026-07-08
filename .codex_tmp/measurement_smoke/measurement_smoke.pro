@@ -1,0 +1,10 @@
+QT += core gui widgets
+CONFIG += c++11 console
+CONFIG -= app_bundle
+TEMPLATE = app
+TARGET = measurement_smoke
+INCLUDEPATH += . ../../
+DEPENDPATH += . ../../
+SOURCES +=     measurement_smoke.cpp     ../../OffsetWidghts/frm_offset_measurement.cpp     ../../grindingprocessstore.cpp
+HEADERS +=     mainwindow.h     ../../OffsetWidghts/frm_offset_measurement.h     ../../grindingprocessstore.h
+FORMS +=     ../../OffsetWidghts/frm_offset_measurement.ui

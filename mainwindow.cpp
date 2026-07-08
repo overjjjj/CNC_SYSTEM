@@ -2831,8 +2831,8 @@ void MainWindow::PageInitialize()   //初始化
 
     //每行三个  每个元素最长四个字  每个组最少十个元素
     m_strOffestChooseBtnName[4] << "自动修磨" << "手动修磨" << "参数下载"
-                                << "" << "" << ""
-                                << ""
+                                << "保存" << "另存" << "加载"
+                                << "参数配置"
                                 << "返回";
 
     //每行三个  每个元素最长四个字  每个组最少十个元素
@@ -12560,7 +12560,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,8);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisZ, true);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogPositive, true);
 
                SendAppToPMAC();
 
@@ -12570,7 +12571,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //释放
            else if (keyInfo_Val == 0x02) {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,8);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisZ, false);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogPositive, false);
 
               SendAppToPMAC();
 
@@ -12632,7 +12634,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,11);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisX, true);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogNegative, true);
 
                SendAppToPMAC();
 
@@ -12640,7 +12643,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            }
            //释放
            else if (keyInfo_Val == 0x02) {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,11);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisX, false);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogNegative, false);
 
                SendAppToPMAC();
 
@@ -12660,7 +12664,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            //按下
            if(keyInfo_Val == 0x01)
            {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,13);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisX, true);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogPositive, true);
 
                SendAppToPMAC();
 
@@ -12668,7 +12673,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            }
            //释放
            else if (keyInfo_Val == 0x02) {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,13);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisX, false);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogPositive, false);
 
                SendAppToPMAC();
 
@@ -12683,7 +12689,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            if(keyInfo_Val == 0x01)
            {
 
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Setbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,14);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisZ, true);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogNegative, true);
 
                SendAppToPMAC();
 
@@ -12691,7 +12698,8 @@ void MainWindow::KeyValAnaily(uint16_t key_Val)
            }
            //释放
            else if (keyInfo_Val == 0x02) {
-               MyGlobalValDef::m_KeyVal_App_PMAC.P_2903 = Clrbit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2903,14);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_AxisZ, false);
+               SetPanelBit(MyGlobalValDef::m_KeyVal_App_PMAC.P_2093, PanelKeyMap::P2093_JogNegative, false);
 
                SendAppToPMAC();
 
@@ -14223,4 +14231,5 @@ uint32_t MainWindow::KeyValueTranslations(uint16_t nKeyValue)   //键值转换
     }
     return 0;
 }
+
 

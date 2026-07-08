@@ -6,6 +6,51 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QSaveFile>
+#include <QStringList>
+
+namespace {
+
+QJsonObject mergedObject(const QJsonObject &defaults, const QJsonValue &value)
+{
+    QJsonObject merged = defaults;
+    if(!value.isObject())
+    {
+        return merged;
+    }
+
+    const QJsonObject incoming = value.toObject();
+    for(auto it = incoming.constBegin(); it != incoming.constEnd(); ++it)
+    {
+        merged.insert(it.key(), it.value());
+    }
+
+    return merged;
+}
+
+void addNonNegativeCheck(const QJsonObject &object,
+                         const QString &sectionName,
+                         const QString &fieldName,
+                         QStringList *errors)
+{
+    if(errors == nullptr)
+    {
+        return;
+    }
+
+    const QJsonValue value = object.value(fieldName);
+    if(!value.isDouble())
+    {
+        errors->append(QStringLiteral("%1.%2 must be numeric").arg(sectionName, fieldName));
+        return;
+    }
+
+    if(value.toDouble() < 0.0)
+    {
+        errors->append(QStringLiteral("%1.%2 must be greater than or equal to 0").arg(sectionName, fieldName));
+    }
+}
+
+}
 
 QString GrindingProcessStore::rootDir()
 {
@@ -53,6 +98,11 @@ QString GrindingProcessStore::processFilePath(const QString &name, const QString
 {
     QDir dir(dirPath);
     return dir.filePath(normalizeFileName(name));
+}
+
+QString GrindingProcessStore::currentProcessFilePath()
+{
+    return processFilePath(QStringLiteral("current_grinding_process"), currentDir());
 }
 
 GrindingProcessData GrindingProcessStore::defaultData()
@@ -165,6 +215,11 @@ GrindingProcessData GrindingProcessStore::defaultData()
         {QStringLiteral("startB2"), 0.0}
     };
 
+    for(int i = 1; i <= 36; ++i)
+    {
+        data.manualGrinding.insert(QStringLiteral("field%1").arg(i, 2, 10, QLatin1Char('0')), 0.0);
+    }
+
     return data;
 }
 
@@ -178,7 +233,8 @@ QJsonObject GrindingProcessStore::toJson(const GrindingProcessData &data)
         {QStringLiteral("dresser"), data.dresser},
         {QStringLiteral("grinding"), data.grinding},
         {QStringLiteral("position"), data.position},
-        {QStringLiteral("measurement"), data.measurement}
+        {QStringLiteral("measurement"), data.measurement},
+        {QStringLiteral("manualGrinding"), data.manualGrinding}
     };
 }
 
@@ -186,36 +242,68 @@ GrindingProcessData GrindingProcessStore::fromJson(const QJsonObject &object)
 {
     GrindingProcessData data = defaultData();
 
-    if(object.value(QStringLiteral("process")).isObject())
-    {
-        data.process = object.value(QStringLiteral("process")).toObject();
-    }
-    if(object.value(QStringLiteral("workpiece")).isObject())
-    {
-        data.workpiece = object.value(QStringLiteral("workpiece")).toObject();
-    }
-    if(object.value(QStringLiteral("wheel")).isObject())
-    {
-        data.wheel = object.value(QStringLiteral("wheel")).toObject();
-    }
-    if(object.value(QStringLiteral("dresser")).isObject())
-    {
-        data.dresser = object.value(QStringLiteral("dresser")).toObject();
-    }
-    if(object.value(QStringLiteral("grinding")).isObject())
-    {
-        data.grinding = object.value(QStringLiteral("grinding")).toObject();
-    }
-    if(object.value(QStringLiteral("position")).isObject())
-    {
-        data.position = object.value(QStringLiteral("position")).toObject();
-    }
-    if(object.value(QStringLiteral("measurement")).isObject())
-    {
-        data.measurement = object.value(QStringLiteral("measurement")).toObject();
-    }
+    data.process = mergedObject(data.process, object.value(QStringLiteral("process")));
+    data.workpiece = mergedObject(data.workpiece, object.value(QStringLiteral("workpiece")));
+    data.wheel = mergedObject(data.wheel, object.value(QStringLiteral("wheel")));
+    data.dresser = mergedObject(data.dresser, object.value(QStringLiteral("dresser")));
+    data.grinding = mergedObject(data.grinding, object.value(QStringLiteral("grinding")));
+    data.position = mergedObject(data.position, object.value(QStringLiteral("position")));
+    data.measurement = mergedObject(data.measurement, object.value(QStringLiteral("measurement")));
+    data.manualGrinding = mergedObject(data.manualGrinding, object.value(QStringLiteral("manualGrinding")));
 
     return data;
+}
+
+bool GrindingProcessStore::validate(const GrindingProcessData &data, QStringList *errors)
+{
+    QStringList localErrors;
+    QStringList *targetErrors = errors != nullptr ? errors : &localErrors;
+    targetErrors->clear();
+
+    const QString version = data.process.value(QStringLiteral("version")).toString();
+    if(version.trimmed().isEmpty())
+    {
+        targetErrors->append(QStringLiteral("process.version is required"));
+    }
+
+    const QString cycleType = data.grinding.value(QStringLiteral("cycleType")).toString();
+    if(cycleType.trimmed().isEmpty())
+    {
+        targetErrors->append(QStringLiteral("grinding.cycleType is required"));
+    }
+
+    addNonNegativeCheck(data.workpiece, QStringLiteral("workpiece"), QStringLiteral("outerDiameter"), targetErrors);
+    addNonNegativeCheck(data.workpiece, QStringLiteral("workpiece"), QStringLiteral("innerDiameter"), targetErrors);
+    addNonNegativeCheck(data.workpiece, QStringLiteral("workpiece"), QStringLiteral("length"), targetErrors);
+    addNonNegativeCheck(data.workpiece, QStringLiteral("workpiece"), QStringLiteral("stockAllowance"), targetErrors);
+
+    addNonNegativeCheck(data.wheel, QStringLiteral("wheel"), QStringLiteral("currentDiameter"), targetErrors);
+    addNonNegativeCheck(data.wheel, QStringLiteral("wheel"), QStringLiteral("minDiameter"), targetErrors);
+    addNonNegativeCheck(data.wheel, QStringLiteral("wheel"), QStringLiteral("lineSpeed"), targetErrors);
+    addNonNegativeCheck(data.wheel, QStringLiteral("wheel"), QStringLiteral("spindleSpeed"), targetErrors);
+
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("roughAllowance"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("finishAllowance"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("sparkOutTime"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("roughFeed"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("finishFeed"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("plungeDepth"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("retractDistance"), targetErrors);
+    addNonNegativeCheck(data.grinding, QStringLiteral("grinding"), QStringLiteral("dwellTime"), targetErrors);
+
+    const QJsonValue passCount = data.grinding.value(QStringLiteral("passCount"));
+    if(!passCount.isDouble() || passCount.toInt() < 0)
+    {
+        targetErrors->append(QStringLiteral("grinding.passCount must be an integer greater than or equal to 0"));
+    }
+
+    const QJsonValue measurementCount = data.measurement.value(QStringLiteral("count"));
+    if(!measurementCount.isDouble() || measurementCount.toInt() < 1)
+    {
+        targetErrors->append(QStringLiteral("measurement.count must be an integer greater than or equal to 1"));
+    }
+
+    return targetErrors->isEmpty();
 }
 
 bool GrindingProcessStore::ensureDirectories(QString *error)
@@ -243,6 +331,16 @@ bool GrindingProcessStore::save(const QString &filePath, const GrindingProcessDa
         return false;
     }
 
+    QStringList validationErrors;
+    if(!validate(data, &validationErrors))
+    {
+        if(error != nullptr)
+        {
+            *error = validationErrors.join(QStringLiteral("; "));
+        }
+        return false;
+    }
+
     QFileInfo fileInfo(filePath);
     QDir dir;
     if(!dir.mkpath(fileInfo.absolutePath()))
@@ -254,23 +352,48 @@ bool GrindingProcessStore::save(const QString &filePath, const GrindingProcessDa
         return false;
     }
 
-    QSaveFile file(filePath);
-    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    const QJsonDocument doc(toJson(data));
+    const QByteArray payload = doc.toJson(QJsonDocument::Indented);
+
+    QSaveFile saveFile(filePath);
+    if(saveFile.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        saveFile.write(payload);
+        if(saveFile.commit())
+        {
+            return true;
+        }
+    }
+
+    const QString atomicSaveError = saveFile.errorString();
+    QFile file(filePath);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
     {
         if(error != nullptr)
         {
-            *error = file.errorString();
+            *error = QStringLiteral("Atomic save failed: %1; direct save failed: %2")
+                .arg(atomicSaveError, file.errorString());
         }
         return false;
     }
 
-    const QJsonDocument doc(toJson(data));
-    file.write(doc.toJson(QJsonDocument::Indented));
-    if(!file.commit())
+    if(file.write(payload) != payload.size())
     {
         if(error != nullptr)
         {
-            *error = file.errorString();
+            *error = QStringLiteral("Atomic save failed: %1; direct save failed: %2")
+                .arg(atomicSaveError, file.errorString());
+        }
+        return false;
+    }
+
+    file.close();
+    if(file.error() != QFile::NoError)
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("Atomic save failed: %1; direct save failed: %2")
+                .arg(atomicSaveError, file.errorString());
         }
         return false;
     }
@@ -312,6 +435,124 @@ bool GrindingProcessStore::load(const QString &filePath, GrindingProcessData *da
 
     *data = fromJson(doc.object());
     return true;
+}
+
+bool GrindingProcessStore::listProcessFiles(QStringList *fileNames, const QString &dirPath, QString *error)
+{
+    if(fileNames == nullptr)
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("Output file name list pointer is null");
+        }
+        return false;
+    }
+
+    fileNames->clear();
+    if(!ensureDirectories(error))
+    {
+        return false;
+    }
+
+    QDir dir(dirPath);
+    if(!dir.exists())
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("Directory does not exist: %1").arg(dirPath);
+        }
+        return false;
+    }
+
+    const QFileInfoList entries = dir.entryInfoList(QStringList{QStringLiteral("*.json")},
+                                                    QDir::Files,
+                                                    QDir::Name | QDir::IgnoreCase);
+    for(const QFileInfo &entry : entries)
+    {
+        fileNames->append(entry.fileName());
+    }
+
+    return true;
+}
+
+bool GrindingProcessStore::saveCurrent(const GrindingProcessData &data, QString *error)
+{
+    GrindingProcessData dataToSave = data;
+    dataToSave.process.insert(QStringLiteral("updatedAt"), QDateTime::currentDateTime().toString(Qt::ISODate));
+    return save(currentProcessFilePath(), dataToSave, error);
+}
+
+bool GrindingProcessStore::loadOrCreateCurrent(GrindingProcessData *data, QString *error)
+{
+    if(data == nullptr)
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("Output data pointer is null");
+        }
+        return false;
+    }
+
+    if(QFileInfo::exists(currentProcessFilePath()))
+    {
+        return load(currentProcessFilePath(), data, error);
+    }
+
+    *data = defaultData();
+    data->process.insert(QStringLiteral("id"), QStringLiteral("current"));
+    data->process.insert(QStringLiteral("name"), QStringLiteral("Current Grinding Process"));
+    return saveCurrent(*data, error);
+}
+
+bool GrindingProcessStore::saveCurrentAs(const QString &name, QString *error)
+{
+    const QString fileName = normalizeFileName(name);
+    const QString baseName = QFileInfo(fileName).completeBaseName();
+    if(baseName.trimmed().isEmpty())
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("Process name is empty");
+        }
+        return false;
+    }
+
+    GrindingProcessData data;
+    if(!loadOrCreateCurrent(&data, error))
+    {
+        return false;
+    }
+
+    data.process.insert(QStringLiteral("id"), baseName);
+    data.process.insert(QStringLiteral("name"), baseName);
+    data.process.insert(QStringLiteral("updatedAt"), QDateTime::currentDateTime().toString(Qt::ISODate));
+    return save(processFilePath(fileName, partsDir()), data, error);
+}
+
+bool GrindingProcessStore::loadCurrentFrom(const QString &name, const QString &dirPath, QString *error)
+{
+    GrindingProcessData data;
+    if(!load(processFilePath(name, dirPath), &data, error))
+    {
+        return false;
+    }
+
+    data.process.insert(QStringLiteral("id"), QStringLiteral("current"));
+    return saveCurrent(data, error);
+}
+
+bool GrindingProcessStore::restoreCurrentFromDefault(QString *error)
+{
+    const QString defaultTemplatePath = processFilePath(QStringLiteral("default_grinding_process"), templatesDir());
+    if(!QFileInfo::exists(defaultTemplatePath))
+    {
+        if(!saveDefaultTemplate(error))
+        {
+            return false;
+        }
+    }
+
+    return loadCurrentFrom(QStringLiteral("default_grinding_process"), templatesDir(), error);
 }
 
 bool GrindingProcessStore::saveDefaultTemplate(QString *error)

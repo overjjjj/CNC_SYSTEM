@@ -28,6 +28,8 @@ SOURCES += \
     OffsetWidghts/frm_offset_custom_variable.cpp \
     OffsetWidghts/frm_offset_grind_and_polish.cpp \
     OffsetWidghts/frm_offset_grind_manual.cpp \
+    grindingdownloadtask.cpp \
+    grindingparameterpreviewrules.cpp \
     OffsetWidghts/frm_offset_magazine_list.cpp \
     OffsetWidghts/frm_offset_measurement.cpp \
     OffsetWidghts/frm_offset_parameter.cpp \
@@ -102,6 +104,8 @@ HEADERS += \
     OffsetWidghts/frm_offset_custom_variable.h \
     OffsetWidghts/frm_offset_grind_and_polish.h \
     OffsetWidghts/frm_offset_grind_manual.h \
+    grindingdownloadtask.h \
+    grindingparameterpreviewrules.h \
     OffsetWidghts/frm_offset_magazine_list.h \
     OffsetWidghts/frm_offset_measurement.h \
     OffsetWidghts/frm_offset_parameter.h \
