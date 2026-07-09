@@ -432,45 +432,55 @@ DownloadPrecheckResult BuildDownloadPrecheckResult(const QList<QLineEdit*> &line
         result.failedItems << QStringLiteral("单位/范围/确认备注数量与 P 变量数量不一致");
     }
 
-    const int count = qMin(lineEdits.length(), pVariables.length());
+    QList<GrindingDownloadParameterItem> items;
+    QString itemError;
+    if(!BuildGrindingDownloadParameterItems(lineEdits,
+                                            pVariables,
+                                            parameterNames,
+                                            units,
+                                            ranges,
+                                            confirmationNotes,
+                                            enumIndexes,
+                                            nonNegativeIndexes,
+                                            &items,
+                                            &itemError))
+    {
+        result.failedItems << itemError;
+    }
+
+    const int count = items.length();
     int emptyValueCount = 0;
     int pendingRangeCount = 0;
     int pendingEnumCount = 0;
 
     for(int i = 0; i < count; ++i)
     {
-        if(lineEdits.at(i) == nullptr)
+        const GrindingDownloadParameterItem &item = items.at(i);
+        const QString value = item.value;
+        if(item.wasEmptyInput)
         {
-            result.failedItems << QStringLiteral("第 %1 项输入框为空指针").arg(i + 1);
-            continue;
-        }
-
-        QString value = lineEdits.at(i)->text().trimmed();
-        if(value.isEmpty())
-        {
-            value = QStringLiteral("0");
             ++emptyValueCount;
         }
 
-        if(i < ranges.length() && ranges.at(i).contains(QStringLiteral("待现场确认")))
+        if(item.range.contains(QStringLiteral("待现场确认")))
         {
             ++pendingRangeCount;
         }
 
-        if(enumIndexes.contains(i))
+        if(item.isEnum)
         {
-            if(i < confirmationNotes.length() && confirmationNotes.at(i).contains(QStringLiteral("待确认")))
+            if(item.confirmationNote.contains(QStringLiteral("待确认")))
             {
                 ++pendingEnumCount;
             }
-            if(i < confirmationNotes.length())
+            if(!item.confirmationNote.isEmpty())
             {
                 QStringList allowedEnumValues;
-                if(!ValidateConfiguredEnumValue(confirmationNotes.at(i), value, &allowedEnumValues))
+                if(!ValidateConfiguredEnumValue(item.confirmationNote, value, &allowedEnumValues))
                 {
                     result.failedItems << QStringLiteral("枚举参数非法：%1 对应第 %2 个输入框，当前值 %3，不在允许值 %4 内")
-                        .arg(pVariables.at(i))
-                        .arg(i + 1)
+                        .arg(item.pVariable)
+                        .arg(item.index + 1)
                         .arg(value)
                         .arg(allowedEnumValues.join(QStringLiteral("/")));
                 }
@@ -483,30 +493,30 @@ DownloadPrecheckResult BuildDownloadPrecheckResult(const QList<QLineEdit*> &line
         if(!ok)
         {
             result.failedItems << QStringLiteral("参数无效：%1 对应第 %2 个输入框，当前值不是数字：%3")
-                .arg(pVariables.at(i))
-                .arg(i + 1)
+                .arg(item.pVariable)
+                .arg(item.index + 1)
                 .arg(value);
             continue;
         }
 
-        if(nonNegativeIndexes.contains(i) && numericValue < 0.0)
+        if(item.requiresNonNegative && numericValue < 0.0)
         {
             result.failedItems << QStringLiteral("参数超出基础范围：%1 对应第 %2 个输入框，不允许为负数：%3")
-                .arg(pVariables.at(i))
-                .arg(i + 1)
+                .arg(item.pVariable)
+                .arg(item.index + 1)
                 .arg(value);
         }
 
-        if(i < ranges.length())
+        if(!item.range.isEmpty())
         {
             QString rangeError;
-            if(!ValidateConfiguredRange(ranges.at(i), numericValue, &rangeError))
+            if(!ValidateConfiguredRange(item.range, numericValue, &rangeError))
             {
                 result.failedItems << QStringLiteral("参数超出配置范围：%1 对应第 %2 个输入框，当前值 %3，范围 %4，%5")
-                    .arg(pVariables.at(i))
-                    .arg(i + 1)
+                    .arg(item.pVariable)
+                    .arg(item.index + 1)
                     .arg(value)
-                    .arg(ranges.at(i))
+                    .arg(item.range)
                     .arg(rangeError);
             }
         }
@@ -550,55 +560,6 @@ QString BuildDownloadPrecheckReport(const DownloadPrecheckResult &result, const 
     return lines.join(QStringLiteral("\n"));
 }
 
-QString BuildSimulationDownloadLog(const QList<QLineEdit*> &lineEdits,
-                                   const QStringList &pVariables,
-                                   const QStringList &parameterNames,
-                                   const QStringList &units,
-                                   const QStringList &ranges,
-                                   const QStringList &confirmationNotes,
-                                   const QSet<int> &enumIndexes,
-                                   const QString &modeName,
-                                   const DownloadPrecheckResult &precheckResult)
-{
-    QStringList lines;
-    lines << QStringLiteral("# %1 仿真下载日志").arg(modeName);
-    lines << QString();
-    lines << QStringLiteral("- 生成时间：%1").arg(QDateTime::currentDateTime().toString(Qt::ISODate));
-    lines << QStringLiteral("- 当前下载模式：%1").arg(GrindingDownloadModeName(CurrentGrindingDownloadMode()));
-    lines << QStringLiteral("- 仿真执行结果：SIM_OK");
-    lines << QStringLiteral("- 检查结论：%1").arg(precheckResult.summary());
-    lines << QStringLiteral("- 注意：本日志为本地仿真记录，不向 CQ8、PLC 或实机发送数据。");
-    lines << QString();
-    lines << QStringLiteral("| 序号 | P 变量 | 参数名 | 仿真值 | 单位 | 范围 | 是否枚举 | 确认备注 | 仿真结果 |");
-    lines << QStringLiteral("|---:|---|---|---|---|---|---|---|---|");
-
-    const int count = qMin(lineEdits.length(), pVariables.length());
-    for(int i = 0; i < count; ++i)
-    {
-        QString value = QStringLiteral("0");
-        if(lineEdits.at(i) != nullptr)
-        {
-            value = lineEdits.at(i)->text().trimmed();
-            if(value.isEmpty())
-            {
-                value = QStringLiteral("0");
-            }
-        }
-
-        lines << QStringLiteral("| %1 | %2 | %3 | %4 | %5 | %6 | %7 | %8 | SIM_OK |")
-                     .arg(i + 1)
-                     .arg(MarkdownCell(pVariables.value(i)))
-                     .arg(MarkdownCell(parameterNames.value(i)))
-                     .arg(MarkdownCell(value))
-                     .arg(MarkdownCell(units.value(i)))
-                     .arg(MarkdownCell(ranges.value(i)))
-                     .arg(enumIndexes.contains(i) ? QStringLiteral("是") : QStringLiteral("否"))
-                     .arg(MarkdownCell(confirmationNotes.value(i)));
-    }
-
-    return lines.join(QStringLiteral("\n"));
-}
-
 bool SaveSimulationDownloadLog(const QString &log,
                                const QString &latestFileName,
                                const QString &historyPrefix,
@@ -606,76 +567,16 @@ bool SaveSimulationDownloadLog(const QString &log,
                                QString *historyFilePath,
                                QString *error)
 {
-    QDir dir(QStringLiteral("./process"));
-    if(!dir.mkpath(QStringLiteral("download_logs")))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("仿真下载日志目录创建失败：./process/download_logs");
-        }
-        return false;
-    }
-
-    const QString latestPath = dir.filePath(QStringLiteral("download_logs/%1").arg(latestFileName));
-    QFile latestFile(latestPath);
-    if(!latestFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("仿真下载日志写入失败：%1").arg(latestFile.errorString());
-        }
-        return false;
-    }
-
-    QTextStream latestStream(&latestFile);
-    latestStream.setCodec("UTF-8");
-    latestStream << log << "\n";
-    latestFile.close();
-
-    if(latestFile.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("仿真下载日志写入失败：%1").arg(latestFile.errorString());
-        }
-        return false;
-    }
-
-    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
-    const QString historyPath = dir.filePath(QStringLiteral("download_logs/%1_%2.md").arg(historyPrefix, stamp));
-    QFile historyFile(historyPath);
-    if(!historyFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("仿真下载历史日志写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    QTextStream historyStream(&historyFile);
-    historyStream.setCodec("UTF-8");
-    historyStream << log << "\n";
-    historyFile.close();
-
-    if(historyFile.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("仿真下载历史日志写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    if(latestFilePath != nullptr)
-    {
-        *latestFilePath = QFileInfo(latestPath).absoluteFilePath();
-    }
-    if(historyFilePath != nullptr)
-    {
-        *historyFilePath = QFileInfo(historyPath).absoluteFilePath();
-    }
-    return true;
+    return SaveGrindingDownloadMarkdownHistory(log,
+                                               QStringLiteral("download_logs"),
+                                               latestFileName,
+                                               historyPrefix,
+                                               QStringLiteral("仿真下载日志目录创建失败：./process/download_logs"),
+                                               QStringLiteral("仿真下载日志写入失败"),
+                                               QStringLiteral("仿真下载历史日志写入失败"),
+                                               latestFilePath,
+                                               historyFilePath,
+                                               error);
 }
 bool SaveDownloadPrecheckReport(const QString &report,
                                 const QString &latestFileName,
@@ -684,76 +585,16 @@ bool SaveDownloadPrecheckReport(const QString &report,
                                 QString *historyFilePath,
                                 QString *error)
 {
-    QDir dir(QStringLiteral("./process"));
-    if(!dir.mkpath(QStringLiteral("previews")))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("下载前检查报告目录创建失败：./process/previews");
-        }
-        return false;
-    }
-
-    const QString latestPath = dir.filePath(QStringLiteral("previews/%1").arg(latestFileName));
-    QFile latestFile(latestPath);
-    if(!latestFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("下载前检查报告写入失败：%1").arg(latestFile.errorString());
-        }
-        return false;
-    }
-
-    QTextStream latestStream(&latestFile);
-    latestStream.setCodec("UTF-8");
-    latestStream << report << "\n";
-    latestFile.close();
-
-    if(latestFile.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("下载前检查报告写入失败：%1").arg(latestFile.errorString());
-        }
-        return false;
-    }
-
-    const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
-    const QString historyPath = dir.filePath(QStringLiteral("previews/%1_%2.md").arg(historyPrefix, stamp));
-    QFile historyFile(historyPath);
-    if(!historyFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("下载前检查历史报告写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    QTextStream historyStream(&historyFile);
-    historyStream.setCodec("UTF-8");
-    historyStream << report << "\n";
-    historyFile.close();
-
-    if(historyFile.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("下载前检查历史报告写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    if(latestFilePath != nullptr)
-    {
-        *latestFilePath = QFileInfo(latestPath).absoluteFilePath();
-    }
-    if(historyFilePath != nullptr)
-    {
-        *historyFilePath = QFileInfo(historyPath).absoluteFilePath();
-    }
-    return true;
+    return SaveGrindingDownloadMarkdownHistory(report,
+                                               QStringLiteral("previews"),
+                                               latestFileName,
+                                               historyPrefix,
+                                               QStringLiteral("下载前检查报告目录创建失败：./process/previews"),
+                                               QStringLiteral("下载前检查报告写入失败"),
+                                               QStringLiteral("下载前检查历史报告写入失败"),
+                                               latestFilePath,
+                                               historyFilePath,
+                                               error);
 }
 }
 Frm_Offset_Grind_And_Polish::Frm_Offset_Grind_And_Polish(QWidget *parent) :
@@ -1274,29 +1115,80 @@ bool Frm_Offset_Grind_And_Polish::ShowDownloadPreview(const QList<QLineEdit*> &l
     {
         emit SendPromptInfo(QStringLiteral("参数核对表生成失败：%1").arg(reviewError));
     }
+
+    QString specTablePath;
+    QString specHistoryTablePath;
     QString simulationLogPath;
     QString simulationHistoryLogPath;
-    QString simulationError;
-    const QString simulationLog = BuildSimulationDownloadLog(lineEdits,
-                                                             pVariables,
-                                                             parameterNames,
-                                                             units,
-                                                             ranges,
-                                                             confirmationNotes,
-                                                             enumIndexes,
-                                                             modeName,
-                                                             precheckResult);
-    if(!SaveSimulationDownloadLog(simulationLog,
-                                  QStringLiteral("latest_grinding_download_simulation.md"),
-                                  QStringLiteral("grinding_download_simulation"),
-                                  &simulationLogPath,
-                                  &simulationHistoryLogPath,
-                                  &simulationError))
+    QString itemError;
+    QList<GrindingDownloadParameterItem> downloadItems;
+    if(BuildGrindingDownloadParameterItems(lineEdits,
+                                           pVariables,
+                                           parameterNames,
+                                           units,
+                                           ranges,
+                                           confirmationNotes,
+                                           enumIndexes,
+                                           nonNegativeIndexes,
+                                           &downloadItems,
+                                           &itemError))
     {
-        emit SendPromptInfo(QStringLiteral("仿真下载日志生成失败：%1").arg(simulationError));
+        QString specTable;
+        QString specError;
+        if(BuildGrindingDownloadParameterSpecTable(downloadItems, modeName, &specTable, &specError))
+        {
+            if(!SaveGrindingDownloadMarkdownHistory(specTable,
+                                                    QStringLiteral("previews"),
+                                                    QStringLiteral("latest_grinding_parameter_spec.md"),
+                                                    QStringLiteral("grinding_parameter_spec"),
+                                                    QStringLiteral("参数规格表目录创建失败：./process/previews"),
+                                                    QStringLiteral("参数规格表写入失败"),
+                                                    QStringLiteral("参数规格历史表写入失败"),
+                                                    &specTablePath,
+                                                    &specHistoryTablePath,
+                                                    &specError))
+            {
+                emit SendPromptInfo(QStringLiteral("参数规格表导出失败：%1").arg(specError));
+            }
+        }
+        else
+        {
+            emit SendPromptInfo(QStringLiteral("参数规格表生成失败：%1").arg(specError));
+        }
+
+        QString simulationError;
+        QList<GrindingDownloadResultItem> simulationResults;
+        if(!BuildGrindingDownloadSimulationResults(downloadItems, &simulationResults, &simulationError))
+        {
+            emit SendPromptInfo(QStringLiteral("仿真下载结果生成失败：%1").arg(simulationError));
+        }
+        QString simulationLog;
+        if(!BuildGrindingDownloadSimulationLog(simulationResults,
+                                               modeName,
+                                               GrindingDownloadModeName(CurrentGrindingDownloadMode()),
+                                               precheckResult.summary(),
+                                               &simulationLog,
+                                               &simulationError))
+        {
+            emit SendPromptInfo(QStringLiteral("仿真下载日志生成失败：%1").arg(simulationError));
+        }
+        if(!SaveSimulationDownloadLog(simulationLog,
+                                      QStringLiteral("latest_grinding_download_simulation.md"),
+                                      QStringLiteral("grinding_download_simulation"),
+                                      &simulationLogPath,
+                                      &simulationHistoryLogPath,
+                                      &simulationError))
+        {
+            emit SendPromptInfo(QStringLiteral("仿真下载日志生成失败：%1").arg(simulationError));
+        }
+    }
+    else
+    {
+        emit SendPromptInfo(QStringLiteral("参数项生成失败，规格表和仿真下载日志未生成：%1").arg(itemError));
     }
 
     const QString reviewTablePathForMessage = reviewTablePath.isEmpty() ? QStringLiteral("未生成") : reviewTablePath;
+    const QString specTablePathForMessage = specTablePath.isEmpty() ? QStringLiteral("未生成") : specTablePath;
     const QString simulationLogPathForMessage = simulationLogPath.isEmpty() ? QStringLiteral("未生成") : simulationLogPath;
     const QString configStatus = GrindingParameterPreviewRuleSet::reviewConfigStatusMessage();
     const QString configMessage = configStatus.isEmpty()
@@ -1305,7 +1197,7 @@ bool Frm_Offset_Grind_And_Polish::ShowDownloadPreview(const QList<QLineEdit*> &l
 
     QMessageBox::information(this,
                              QStringLiteral("参数下载预览"),
-                             QStringLiteral("%1 参数下载预览已生成。\n参数数量：%2 项\n上机前检查：%3\n检查报告：%4\n最近预览文件：%5\n历史留存文件：%6\n参数核对表：%7\n仿真下载日志：%8\n%9\n\n完整内容请查看预览文件。\n注意：本阶段只生成预览，未下发控制器。")
+                             QStringLiteral("%1 参数下载预览已生成。\n参数数量：%2 项\n上机前检查：%3\n检查报告：%4\n最近预览文件：%5\n历史留存文件：%6\n参数核对表：%7\n参数规格表：%8\n仿真下载日志：%9\n%10\n\n完整内容请查看预览文件。\n注意：本阶段只生成预览，未下发控制器。")
                                  .arg(modeName)
                                  .arg(pVariables.length())
                                  .arg(precheckResult.summary())
@@ -1313,14 +1205,16 @@ bool Frm_Offset_Grind_And_Polish::ShowDownloadPreview(const QList<QLineEdit*> &l
                                  .arg(filePath)
                                  .arg(historyFilePath)
                                  .arg(reviewTablePathForMessage)
+                                 .arg(specTablePathForMessage)
                                  .arg(simulationLogPathForMessage)
                                  .arg(configMessage));
-    emit SendPromptInfo(QStringLiteral("参数下载预览已生成，未下发控制器。上机前检查：%1；检查报告：%2；最近文件：%3；历史文件：%4；核对表：%5；仿真日志：%6；%7")
+    emit SendPromptInfo(QStringLiteral("参数下载预览已生成，未下发控制器。上机前检查：%1；检查报告：%2；最近文件：%3；历史文件：%4；核对表：%5；规格表：%6；仿真日志：%7；%8")
                             .arg(precheckResult.summary(),
                                  precheckReportPath.isEmpty() ? QStringLiteral("未生成") : precheckReportPath,
                                  filePath,
                                  historyFilePath,
                                  reviewTablePathForMessage,
+                                 specTablePathForMessage,
                                  simulationLogPathForMessage,
                                  configMessage));
 
@@ -1358,108 +1252,22 @@ bool Frm_Offset_Grind_And_Polish::BuildDownloadPreview(const QList<QLineEdit*> &
     }
     preview->clear();
 
-    if(lineEdits.length() != pVariables.length())
+    QList<GrindingDownloadParameterItem> items;
+    if(!BuildGrindingDownloadParameterItems(lineEdits,
+                                            pVariables,
+                                            parameterNames,
+                                            units,
+                                            ranges,
+                                            confirmationNotes,
+                                            enumIndexes,
+                                            nonNegativeIndexes,
+                                            &items,
+                                            error))
     {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("修磨参数内部错误：输入框数量 %1 与 P 变量数量 %2 不一致")
-                .arg(lineEdits.length())
-                .arg(pVariables.length());
-        }
-        return false;
-    }
-    if(parameterNames.length() != pVariables.length())
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("修磨参数内部错误：参数名称数量 %1 与 P 变量数量 %2 不一致")
-                .arg(parameterNames.length())
-                .arg(pVariables.length());
-        }
-        return false;
-    }
-    if(units.length() != pVariables.length()
-        || ranges.length() != pVariables.length()
-        || confirmationNotes.length() != pVariables.length())
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("修磨参数内部错误：核对字段数量与 P 变量数量不一致");
-        }
         return false;
     }
 
-    QStringList lines;
-    lines << QStringLiteral("# %1 参数下载预览").arg(modeName);
-    lines << QStringLiteral("# 生成时间：%1").arg(QDateTime::currentDateTime().toString(Qt::ISODate));
-    lines << QStringLiteral("# 说明：本文件只用于预览，未下发控制器。");
-    lines << QStringLiteral("# 格式按 CQ8 待核对方向生成：P变量 = 值。");
-    lines << QStringLiteral("# 基础校验：直径、长度、转速、进给、修整量等普通量不允许为负数；坐标类暂允许负数。");
-    lines << QString();
-
-    for(int i = 0; i < lineEdits.length(); ++i)
-    {
-        if(lineEdits.at(i) == nullptr)
-        {
-            if(error != nullptr)
-            {
-                *error = QStringLiteral("修磨参数内部错误：第 %1 个输入框为空").arg(i + 1);
-            }
-            return false;
-        }
-
-        QString value = lineEdits.at(i)->text().trimmed();
-        if(value.isEmpty())
-        {
-            value = QStringLiteral("0");
-        }
-
-        QString suffix;
-        if(enumIndexes.contains(i))
-        {
-            suffix = QStringLiteral("    ; %1；单位=%2；范围=%3；确认=%4")
-                         .arg(parameterNames.at(i), units.at(i), ranges.at(i), confirmationNotes.at(i));
-        }
-        else
-        {
-            bool ok = false;
-            const double numericValue = value.toDouble(&ok);
-            if(!ok)
-            {
-                if(error != nullptr)
-                {
-                    *error = QStringLiteral("参数无效：%1 对应第 %2 个输入框，当前值不是数字：%3")
-                        .arg(pVariables.at(i))
-                        .arg(i + 1)
-                        .arg(value);
-                }
-                return false;
-            }
-
-            if(nonNegativeIndexes.contains(i) && numericValue < 0.0)
-            {
-                if(error != nullptr)
-                {
-                    *error = QStringLiteral("参数超出基础范围：%1 对应第 %2 个输入框，不允许为负数：%3")
-                        .arg(pVariables.at(i))
-                        .arg(i + 1)
-                        .arg(value);
-                }
-                return false;
-            }
-        }
-
-        if(suffix.isEmpty())
-        {
-            suffix = QStringLiteral("    ; %1；单位=%2；范围=%3；确认=%4")
-                         .arg(parameterNames.at(i), units.at(i), ranges.at(i), confirmationNotes.at(i));
-        }
-
-        lines << QStringLiteral("%1 = %2%3").arg(pVariables.at(i), value, suffix);
-    }
-
-    *preview = lines.join(QStringLiteral("\n"));
-    return true;
+    return BuildGrindingDownloadPreviewText(items, modeName, preview, error);
 }
 
 bool Frm_Offset_Grind_And_Polish::SaveDownloadPreview(const QString &preview,
@@ -1467,76 +1275,12 @@ bool Frm_Offset_Grind_And_Polish::SaveDownloadPreview(const QString &preview,
                                                       QString *historyFilePath,
                                                       QString *error) const
 {
-    QDir dir(QStringLiteral("./process"));
-    if(!dir.mkpath(QStringLiteral("previews")))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("参数下载预览目录创建失败：./process/previews");
-        }
-        return false;
-    }
-
-    const QString path = dir.filePath(QStringLiteral("previews/latest_grinding_parameter_download_preview.txt"));
-    QFile file(path);
-    if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("参数下载预览文件写入失败：%1").arg(file.errorString());
-        }
-        return false;
-    }
-
-    QTextStream stream(&file);
-    stream.setCodec("UTF-8");
-    stream << preview << "\n";
-    file.close();
-
-    if(file.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("参数下载预览文件写入失败：%1").arg(file.errorString());
-        }
-        return false;
-    }
-
-    const QString historyPath = dir.filePath(QStringLiteral("previews/grinding_parameter_download_preview_%1.txt")
-                                             .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"))));
-    QFile historyFile(historyPath);
-    if(!historyFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("参数下载历史预览文件写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    QTextStream historyStream(&historyFile);
-    historyStream.setCodec("UTF-8");
-    historyStream << preview << "\n";
-    historyFile.close();
-
-    if(historyFile.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("参数下载历史预览文件写入失败：%1").arg(historyFile.errorString());
-        }
-        return false;
-    }
-
-    if(filePath != nullptr)
-    {
-        *filePath = QFileInfo(path).absoluteFilePath();
-    }
-    if(historyFilePath != nullptr)
-    {
-        *historyFilePath = QFileInfo(historyPath).absoluteFilePath();
-    }
-    return true;
+    return SaveGrindingDownloadPreviewText(preview,
+                                           QStringLiteral("latest_grinding_parameter_download_preview.txt"),
+                                           QStringLiteral("grinding_parameter_download_preview"),
+                                           filePath,
+                                           historyFilePath,
+                                           error);
 }
 
 void Frm_Offset_Grind_And_Polish::AddControlList()
