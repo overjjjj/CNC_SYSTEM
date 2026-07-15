@@ -212,7 +212,8 @@ GrindingProcessData GrindingProcessStore::defaultData()
         {QStringLiteral("startX"), 0.0},
         {QStringLiteral("startZ"), 0.0},
         {QStringLiteral("startB1"), 0.0},
-        {QStringLiteral("startB2"), 0.0}
+        {QStringLiteral("startB2"), 0.0},
+        {QStringLiteral("result"), QJsonObject()}
     };
 
     for(int i = 1; i <= 36; ++i)

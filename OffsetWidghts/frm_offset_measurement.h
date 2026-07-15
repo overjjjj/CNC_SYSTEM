@@ -50,12 +50,15 @@ private:
     void SaveCurrentProcessAs();
     void LoadProcessFromFile();
     void RestoreDefaultProcess();
+    void UpdateMeasurementDeviation();
+    void ConfirmMeasurementCompensation();
     QString CurrentMeasurementMode() const;
     void ApplyMeasurementMode(const QString &mode);
     void SetLineEditText(QLineEdit *lineEdit, const QJsonObject &object, const QString &key);
     bool PutLineEditDouble(QJsonObject *object,
                            const QString &key,
                            QLineEdit *lineEdit,
+                           bool requireNonNegative,
                            QString *error);
     bool PutLineEditInt(QJsonObject *object,
                         const QString &key,
@@ -70,6 +73,7 @@ private:
                               QString *error) const;
     bool SaveDownloadPreview(const QString &preview,
                              QString *filePath,
+                             QString *historyFilePath,
                              QString *error) const;
 
 private:

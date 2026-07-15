@@ -5,10 +5,10 @@
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
-#include <QFile>
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QMessageBox>
+#include <QSaveFile>
 #include <QTextStream>
 #include <QUrl>
 
@@ -57,14 +57,42 @@ Frm_Offset_Measurement::Frm_Offset_Measurement(QWidget *parent) :
 {
     ui->setupUi(this);
     m_sysParameter =new QSettings("./system/Parameter.ini",QSettings::IniFormat);
+    m_processInfoLabel = new QLabel(this);
+    m_processInfoLabel->setWordWrap(true);
+    m_processInfoLabel->setStyleSheet(QStringLiteral("color: rgb(255, 255, 0); padding-left: 6px;"));
+    ui->verticalLayout_5->insertWidget(0, m_processInfoLabel);
+    m_processSourceText = QStringLiteral("????");
+    UpdateProcessInfo(QString(), m_processSourceText);
     timer = new QTimer;
     connect(timer,&QTimer::timeout,this,[=](){StateRefresh();});
+    connect(ui->lineEdit_theoreticalValue, &QLineEdit::textChanged,
+            this, [this](){ UpdateMeasurementDeviation(); });
+    connect(ui->lineEdit_measuredValue, &QLineEdit::textChanged,
+            this, [this](){ UpdateMeasurementDeviation(); });
+    connect(ui->pushButton_confirmCompensation, &QPushButton::clicked,
+            this, &Frm_Offset_Measurement::ConfirmMeasurementCompensation);
     SetPageBackground();
 }
 
 Frm_Offset_Measurement::~Frm_Offset_Measurement()
 {
     delete ui;
+}
+
+void Frm_Offset_Measurement::UpdateProcessInfo(const QString &processName, const QString &sourceText)
+{
+    if(m_processInfoLabel == nullptr)
+    {
+        return;
+    }
+
+    const QString finalName = processName.trimmed().isEmpty()
+            ? QStringLiteral("?????")
+            : processName.trimmed();
+    const QString finalSource = sourceText.trimmed().isEmpty()
+            ? QStringLiteral("????")
+            : sourceText.trimmed();
+    m_processInfoLabel->setText(QStringLiteral("?????%1?%2?").arg(finalName, finalSource));
 }
 
 void Frm_Offset_Measurement::SelectButtonSlot(QString btnName)
@@ -117,9 +145,10 @@ void Frm_Offset_Measurement::StateRefresh()
 
 void Frm_Offset_Measurement::TimeStart()
 {
+    m_processSourceText = QStringLiteral("????");
     LoadCurrentProcessToUi();
     timer->start(200);
-    qDebug()<<"Offset_Measurement 触发线程开始";
+    qDebug()<<"Offset_Measurement ??????";
     emit SendPromptInfo("");
 }
 
@@ -203,6 +232,7 @@ void Frm_Offset_Measurement::SetLineEditText(QLineEdit *lineEdit, const QJsonObj
 bool Frm_Offset_Measurement::PutLineEditDouble(QJsonObject *object,
                                                const QString &key,
                                                QLineEdit *lineEdit,
+                                               bool requireNonNegative,
                                                QString *error)
 {
     if(object == nullptr || lineEdit == nullptr)
@@ -228,6 +258,15 @@ bool Frm_Offset_Measurement::PutLineEditDouble(QJsonObject *object,
         if(error != nullptr)
         {
             *error = QStringLiteral("字段数字无效：%1 = %2").arg(key, text);
+        }
+        return false;
+    }
+
+    if(requireNonNegative && value < 0.0)
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("字段不允许为负数：%1 = %2").arg(key, text);
         }
         return false;
     }
@@ -296,7 +335,7 @@ bool Frm_Offset_Measurement::ReadMeasurementToJson(QJsonObject *measurement,
         return false;
     }
 
-    QJsonObject result;
+    QJsonObject result = *measurement;
     result.insert(QStringLiteral("mode"), CurrentMeasurementMode());
 
     if(processName != nullptr)
@@ -305,21 +344,21 @@ bool Frm_Offset_Measurement::ReadMeasurementToJson(QJsonObject *measurement,
     }
 
     Frm_Offset_Measurement *self = const_cast<Frm_Offset_Measurement*>(this);
-    if(!self->PutLineEditDouble(&result, QStringLiteral("probeDiameter"), ui->lineEdit_2, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("probeLength"), ui->lineEdit_3, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("ballDiameter"), ui->lineEdit_4, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("probeCompX"), ui->lineEdit_5, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("probeDiameter"), ui->lineEdit_2, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("probeLength"), ui->lineEdit_3, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("ballDiameter"), ui->lineEdit_4, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("probeCompX"), ui->lineEdit_5, false, error)) return false;
     if(!self->PutLineEditInt(&result, QStringLiteral("count"), ui->lineEdit_6, 1, 1, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("probeSpeed"), ui->lineEdit_7, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("moveSpeed"), ui->lineEdit_8, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("overtravel"), ui->lineEdit_9, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("safeZ"), ui->lineEdit_10, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("ballCenterX"), ui->lineEdit_11, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("ballCenterZ"), ui->lineEdit_12, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("startX"), ui->lineEdit_13, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("startZ"), ui->lineEdit_14, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("startB1"), ui->lineEdit_15, error)) return false;
-    if(!self->PutLineEditDouble(&result, QStringLiteral("startB2"), ui->lineEdit_16, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("probeSpeed"), ui->lineEdit_7, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("moveSpeed"), ui->lineEdit_8, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("overtravel"), ui->lineEdit_9, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("safeZ"), ui->lineEdit_10, true, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("ballCenterX"), ui->lineEdit_11, false, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("ballCenterZ"), ui->lineEdit_12, false, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("startX"), ui->lineEdit_13, false, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("startZ"), ui->lineEdit_14, false, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("startB1"), ui->lineEdit_15, false, error)) return false;
+    if(!self->PutLineEditDouble(&result, QStringLiteral("startB2"), ui->lineEdit_16, false, error)) return false;
 
     *measurement = result;
     return true;
@@ -331,7 +370,7 @@ void Frm_Offset_Measurement::LoadCurrentProcessToUi()
     QString error;
     if(!GrindingProcessStore::loadOrCreateCurrent(&data, &error))
     {
-        emit SendPromptInfo(QStringLiteral("测量工艺参数加载失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("???????????%1").arg(error));
         return;
     }
 
@@ -352,6 +391,95 @@ void Frm_Offset_Measurement::LoadCurrentProcessToUi()
     SetLineEditText(ui->lineEdit_14, data.measurement, QStringLiteral("startZ"));
     SetLineEditText(ui->lineEdit_15, data.measurement, QStringLiteral("startB1"));
     SetLineEditText(ui->lineEdit_16, data.measurement, QStringLiteral("startB2"));
+
+    const QJsonObject measurementResult = data.measurement.value(QStringLiteral("result")).toObject();
+    SetLineEditText(ui->lineEdit_theoreticalValue, measurementResult, QStringLiteral("theoreticalValue"));
+    SetLineEditText(ui->lineEdit_measuredValue, measurementResult, QStringLiteral("measuredValue"));
+    SetLineEditText(ui->lineEdit_compensationValue, measurementResult, QStringLiteral("confirmedCompensation"));
+    UpdateMeasurementDeviation();
+
+    UpdateProcessInfo(data.process.value(QStringLiteral("name")).toString(), m_processSourceText);
+}
+
+void Frm_Offset_Measurement::UpdateMeasurementDeviation()
+{
+    bool theoreticalOk = false;
+    bool measuredOk = false;
+    const double theoreticalValue = ui->lineEdit_theoreticalValue->text().trimmed().toDouble(&theoreticalOk);
+    const double measuredValue = ui->lineEdit_measuredValue->text().trimmed().toDouble(&measuredOk);
+    if(!theoreticalOk || !measuredOk)
+    {
+        ui->lineEdit_deviationValue->clear();
+        return;
+    }
+
+    ui->lineEdit_deviationValue->setText(
+        QString::number(measuredValue - theoreticalValue, 'f', MainWindow::m_nCurrentPrecision));
+}
+
+void Frm_Offset_Measurement::ConfirmMeasurementCompensation()
+{
+    bool theoreticalOk = false;
+    bool measuredOk = false;
+    bool compensationOk = false;
+    const QString theoreticalText = ui->lineEdit_theoreticalValue->text().trimmed();
+    const QString measuredText = ui->lineEdit_measuredValue->text().trimmed();
+    const QString compensationText = ui->lineEdit_compensationValue->text().trimmed();
+    const double theoreticalValue = theoreticalText.toDouble(&theoreticalOk);
+    const double measuredValue = measuredText.toDouble(&measuredOk);
+    const double compensationValue = compensationText.toDouble(&compensationOk);
+    if(!theoreticalOk || !measuredOk || !compensationOk)
+    {
+        const QString error = QStringLiteral("理论值、实测值和人工补偿值必须填写有效数字");
+        emit SendPromptInfo(error);
+        QMessageBox::warning(this, QStringLiteral("测量补偿记录"), error);
+        return;
+    }
+
+    const double deviationValue = measuredValue - theoreticalValue;
+    const QString confirmation = QStringLiteral(
+        "请确认本地测量补偿记录：\n"
+        "理论值：%1\n实测值：%2\n偏差（实测-理论）：%3\n人工补偿值：%4\n\n"
+        "该操作只写入当前本地工艺任务，不下发 CQ8、PLC 或实机。")
+        .arg(QString::number(theoreticalValue, 'f', MainWindow::m_nCurrentPrecision),
+             QString::number(measuredValue, 'f', MainWindow::m_nCurrentPrecision),
+             QString::number(deviationValue, 'f', MainWindow::m_nCurrentPrecision),
+             QString::number(compensationValue, 'f', MainWindow::m_nCurrentPrecision));
+    if(QMessageBox::question(this, QStringLiteral("确认测量补偿记录"), confirmation)
+        != QMessageBox::Yes)
+    {
+        return;
+    }
+
+    GrindingProcessData data;
+    QString error;
+    if(!GrindingProcessStore::loadOrCreateCurrent(&data, &error))
+    {
+        emit SendPromptInfo(QStringLiteral("测量补偿记录失败：%1").arg(error));
+        return;
+    }
+
+    QJsonObject result;
+    result.insert(QStringLiteral("theoreticalValue"), theoreticalValue);
+    result.insert(QStringLiteral("measuredValue"), measuredValue);
+    result.insert(QStringLiteral("deviation"), deviationValue);
+    result.insert(QStringLiteral("confirmedCompensation"), compensationValue);
+    result.insert(QStringLiteral("confirmed"), true);
+    result.insert(QStringLiteral("confirmedAt"), QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
+    result.insert(QStringLiteral("source"), QStringLiteral("manual"));
+    data.measurement.insert(QStringLiteral("result"), result);
+
+    if(!GrindingProcessStore::saveCurrent(data, &error))
+    {
+        emit SendPromptInfo(QStringLiteral("测量补偿记录失败：%1").arg(error));
+        return;
+    }
+
+    UpdateMeasurementDeviation();
+    emit SendPromptInfo(QStringLiteral("测量补偿已记录到当前本地工艺任务，未下发控制器"));
+    QMessageBox::information(this,
+                             QStringLiteral("测量补偿记录"),
+                             QStringLiteral("测量结果和人工补偿值已记录到当前本地工艺任务。\n未下发 CQ8、PLC 或实机。"));
 }
 
 bool Frm_Offset_Measurement::SaveUiToCurrentProcess(QString *error)
@@ -386,15 +514,15 @@ void Frm_Offset_Measurement::SaveCurrentProcessAs()
     QString error;
     if(!SaveUiToCurrentProcess(&error))
     {
-        emit SendPromptInfo(QStringLiteral("测量工艺保存失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("?????????%1").arg(error));
         return;
     }
 
     bool ok = false;
     const QString defaultName = ui->lineEdit->text().trimmed();
     const QString name = QInputDialog::getText(this,
-                                               QStringLiteral("另存工艺"),
-                                               QStringLiteral("请输入工艺名称"),
+                                               QStringLiteral("????"),
+                                               QStringLiteral("???????"),
                                                QLineEdit::Normal,
                                                defaultName,
                                                &ok);
@@ -405,12 +533,15 @@ void Frm_Offset_Measurement::SaveCurrentProcessAs()
 
     if(!GrindingProcessStore::saveCurrentAs(name, &error))
     {
-        emit SendPromptInfo(QStringLiteral("测量工艺另存失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("?????????%1").arg(error));
         return;
     }
 
-    ui->lineEdit->setText(QFileInfo(GrindingProcessStore::normalizeFileName(name)).completeBaseName());
-    emit SendPromptInfo(QStringLiteral("测量工艺另存成功：%1").arg(GrindingProcessStore::normalizeFileName(name)));
+    const QString normalizedFileName = GrindingProcessStore::normalizeFileName(name);
+    ui->lineEdit->setText(QFileInfo(normalizedFileName).completeBaseName());
+    m_processSourceText = QStringLiteral("???");
+    UpdateProcessInfo(ui->lineEdit->text(), m_processSourceText);
+    emit SendPromptInfo(QStringLiteral("?????????%1").arg(normalizedFileName));
 }
 
 void Frm_Offset_Measurement::LoadProcessFromFile()
@@ -419,19 +550,19 @@ void Frm_Offset_Measurement::LoadProcessFromFile()
     QStringList files;
     if(!GrindingProcessStore::listProcessFiles(&files, GrindingProcessStore::partsDir(), &error))
     {
-        emit SendPromptInfo(QStringLiteral("测量工艺加载失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("?????????%1").arg(error));
         return;
     }
     if(files.isEmpty())
     {
-        emit SendPromptInfo(QStringLiteral("没有可加载的测量工艺文件"));
+        emit SendPromptInfo(QStringLiteral("????????????"));
         return;
     }
 
     bool ok = false;
     const QString fileName = QInputDialog::getItem(this,
-                                                   QStringLiteral("加载工艺"),
-                                                   QStringLiteral("请选择工艺文件"),
+                                                   QStringLiteral("????"),
+                                                   QStringLiteral("???????"),
                                                    files,
                                                    0,
                                                    false,
@@ -443,19 +574,20 @@ void Frm_Offset_Measurement::LoadProcessFromFile()
 
     if(!GrindingProcessStore::loadCurrentFrom(fileName, GrindingProcessStore::partsDir(), &error))
     {
-        emit SendPromptInfo(QStringLiteral("测量工艺加载失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("?????????%1").arg(error));
         return;
     }
 
+    m_processSourceText = QStringLiteral("???????");
     LoadCurrentProcessToUi();
-    emit SendPromptInfo(QStringLiteral("测量工艺加载成功：%1").arg(fileName));
+    emit SendPromptInfo(QStringLiteral("?????????%1").arg(fileName));
 }
 
 void Frm_Offset_Measurement::RestoreDefaultProcess()
 {
     if(QMessageBox::question(this,
-                             QStringLiteral("恢复默认"),
-                             QStringLiteral("是否恢复默认测量工艺参数？"))
+                             QStringLiteral("????"),
+                             QStringLiteral("?????????????"))
         != QMessageBox::Yes)
     {
         return;
@@ -464,12 +596,13 @@ void Frm_Offset_Measurement::RestoreDefaultProcess()
     QString error;
     if(!GrindingProcessStore::restoreCurrentFromDefault(&error))
     {
-        emit SendPromptInfo(QStringLiteral("默认测量工艺恢复失败：%1").arg(error));
+        emit SendPromptInfo(QStringLiteral("???????????%1").arg(error));
         return;
     }
 
+    m_processSourceText = QStringLiteral("????");
     LoadCurrentProcessToUi();
-    emit SendPromptInfo(QStringLiteral("默认测量工艺恢复成功"));
+    emit SendPromptInfo(QStringLiteral("??????????"));
 }
 
 bool Frm_Offset_Measurement::ShowDownloadPreview()
@@ -500,7 +633,8 @@ bool Frm_Offset_Measurement::ShowDownloadPreview()
     }
 
     QString filePath;
-    if(!SaveDownloadPreview(preview, &filePath, &error))
+    QString historyFilePath;
+    if(!SaveDownloadPreview(preview, &filePath, &historyFilePath, &error))
     {
         emit SendPromptInfo(error);
         QMessageBox::warning(this, QStringLiteral("测量参数预览"), error);
@@ -509,9 +643,10 @@ bool Frm_Offset_Measurement::ShowDownloadPreview()
 
     QMessageBox::information(this,
                              QStringLiteral("测量参数预览"),
-                             QStringLiteral("测量参数预览已生成。\n预览文件：%1\n\n注意：当前仅生成测量配置复核文本，控制器 P 变量映射待确认，未下发控制器。")
-                                 .arg(filePath));
-    emit SendPromptInfo(QStringLiteral("测量参数预览已生成，未下发控制器：%1").arg(filePath));
+                             QStringLiteral("测量参数预览已生成。\n最近预览文件：%1\n历史预览文件：%2\n\n注意：当前仅生成测量配置复核文本，控制器 P 变量映射待确认，未下发控制器。")
+                                 .arg(filePath, historyFilePath));
+    emit SendPromptInfo(QStringLiteral("测量参数预览已生成，未下发控制器。最近文件：%1；历史文件：%2")
+                            .arg(filePath, historyFilePath));
 
     const QString previewDir = QFileInfo(filePath).absolutePath();
     if(QMessageBox::question(this,
@@ -582,6 +717,7 @@ bool Frm_Offset_Measurement::BuildDownloadPreview(const QJsonObject &measurement
 
 bool Frm_Offset_Measurement::SaveDownloadPreview(const QString &preview,
                                                  QString *filePath,
+                                                 QString *historyFilePath,
                                                  QString *error) const
 {
     QDir dir(QStringLiteral("./process"));
@@ -594,34 +730,9 @@ bool Frm_Offset_Measurement::SaveDownloadPreview(const QString &preview,
         return false;
     }
 
-    const QString path = dir.filePath(QStringLiteral("previews/latest_measurement_parameter_download_preview.txt"));
-    QFile file(path);
-    if(!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("测量参数预览文件写入失败：%1").arg(file.errorString());
-        }
-        return false;
-    }
-
-    QTextStream stream(&file);
-    stream.setCodec("UTF-8");
-    stream << preview << "\n";
-    file.close();
-
-    if(file.error() != QFile::NoError)
-    {
-        if(error != nullptr)
-        {
-            *error = QStringLiteral("测量参数预览文件写入失败：%1").arg(file.errorString());
-        }
-        return false;
-    }
-
     const QString historyPath = dir.filePath(QStringLiteral("previews/measurement_parameter_download_preview_%1.txt").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"))));
-    QFile historyFile(historyPath);
-    if(!historyFile.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text))
+    QSaveFile historyFile(historyPath);
+    if(!historyFile.open(QIODevice::WriteOnly | QIODevice::Text))
     {
         if(error != nullptr)
         {
@@ -633,9 +744,9 @@ bool Frm_Offset_Measurement::SaveDownloadPreview(const QString &preview,
     QTextStream historyStream(&historyFile);
     historyStream.setCodec("UTF-8");
     historyStream << preview << "\n";
-    historyFile.close();
+    historyStream.flush();
 
-    if(historyFile.error() != QFile::NoError)
+    if(!historyFile.commit())
     {
         if(error != nullptr)
         {
@@ -644,9 +755,38 @@ bool Frm_Offset_Measurement::SaveDownloadPreview(const QString &preview,
         return false;
     }
 
+    const QString path = dir.filePath(QStringLiteral("previews/latest_measurement_parameter_download_preview.txt"));
+    QSaveFile file(path);
+    if(!file.open(QIODevice::WriteOnly | QIODevice::Text))
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("测量参数预览文件写入失败：%1").arg(file.errorString());
+        }
+        return false;
+    }
+
+    QTextStream stream(&file);
+    stream.setCodec("UTF-8");
+    stream << preview << "\n";
+    stream.flush();
+
+    if(!file.commit())
+    {
+        if(error != nullptr)
+        {
+            *error = QStringLiteral("测量参数预览文件写入失败：%1").arg(file.errorString());
+        }
+        return false;
+    }
+
     if(filePath != nullptr)
     {
         *filePath = QFileInfo(path).absoluteFilePath();
+    }
+    if(historyFilePath != nullptr)
+    {
+        *historyFilePath = QFileInfo(historyPath).absoluteFilePath();
     }
     return true;
 }

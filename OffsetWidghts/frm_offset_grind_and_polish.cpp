@@ -139,50 +139,6 @@ bool SaveDownloadReviewTable(const QString &reviewTable,
     }
     return true;
 }
-enum GrindingDownloadMode
-{
-    GrindingDownloadModePreview,
-    GrindingDownloadModeSimulation,
-    GrindingDownloadModeReal
-};
-
-GrindingDownloadMode CurrentGrindingDownloadMode()
-{
-    return GrindingDownloadModePreview;
-}
-
-QString GrindingDownloadModeName(GrindingDownloadMode mode)
-{
-    switch(mode)
-    {
-    case GrindingDownloadModePreview:
-        return QStringLiteral("预览模式");
-    case GrindingDownloadModeSimulation:
-        return QStringLiteral("仿真模式");
-    case GrindingDownloadModeReal:
-        return QStringLiteral("真实下载模式");
-    }
-    return QStringLiteral("未知模式");
-}
-
-bool GrindingDownloadModeAllowsControllerWrite(GrindingDownloadMode mode)
-{
-    Q_UNUSED(mode);
-    return false;
-}
-
-QString GrindingDownloadModeSafetyText(GrindingDownloadMode mode)
-{
-    if(mode == GrindingDownloadModePreview)
-    {
-        return QStringLiteral("当前下载模式为预览模式，不会向 CQ8、PLC 或实机发送数据");
-    }
-    if(mode == GrindingDownloadModeSimulation)
-    {
-        return QStringLiteral("当前下载模式为仿真模式，只生成仿真记录，不会向 CQ8、PLC 或实机发送数据");
-    }
-    return QStringLiteral("真实下载模式尚未启用，当前不会向 CQ8、PLC 或实机发送数据");
-}
 struct DownloadPrecheckResult
 {
     QStringList passedItems;

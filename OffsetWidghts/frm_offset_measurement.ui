@@ -410,6 +410,66 @@
          </layout>
         </item>
        </layout>
+     </widget>
+     </item>
+     <item>
+      <widget class="QGroupBox" name="groupBox_measurementResult">
+       <property name="title">
+        <string>测量结果与补偿（仅本地记录）</string>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_measurementResult">
+        <item row="0" column="0">
+         <widget class="QLabel" name="label_theoreticalValue">
+          <property name="text">
+           <string>理论值:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLineEdit" name="lineEdit_theoreticalValue"/>
+        </item>
+        <item row="0" column="2">
+         <widget class="QLabel" name="label_measuredValue">
+          <property name="text">
+           <string>实测值:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="3">
+         <widget class="QLineEdit" name="lineEdit_measuredValue"/>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="label_deviationValue">
+          <property name="text">
+           <string>偏差(实测-理论):</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QLineEdit" name="lineEdit_deviationValue">
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <widget class="QLabel" name="label_compensationValue">
+          <property name="text">
+           <string>人工补偿值:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="3">
+         <widget class="QLineEdit" name="lineEdit_compensationValue"/>
+        </item>
+        <item row="0" column="4" rowspan="2">
+         <widget class="QPushButton" name="pushButton_confirmCompensation">
+          <property name="text">
+           <string>确认并记录补偿</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
       </widget>
      </item>
      <item>
